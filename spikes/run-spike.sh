@@ -128,6 +128,14 @@ SHAIRPORT_PID=""
 SPIKE_PID=""
 CLEANED=0
 
+# True while the PID runs. A zombie (stat Z) counts as gone: `kill -0` still succeeds on it.
+process_alive() {
+    case "$(ps -o stat= -p "$1" 2>/dev/null || true)" in
+        ""|Z*) return 1 ;;
+        *) return 0 ;;
+    esac
+}
+
 cleanup() {
     if [ "$CLEANED" -eq 1 ]; then
         return
@@ -144,11 +152,11 @@ cleanup() {
         # shairport-sync is started inside process substitution, not a direct child of bash, so
         # poll briefly rather than calling `wait` (which only accepts direct child PIDs).
         local tries=0
-        while kill -0 "$SHAIRPORT_PID" 2>/dev/null && [ "$tries" -lt 20 ]; do
+        while process_alive "$SHAIRPORT_PID" && [ "$tries" -lt 20 ]; do
             sleep 0.05
             tries=$((tries + 1))
         done
-        if kill -0 "$SHAIRPORT_PID" 2>/dev/null; then
+        if process_alive "$SHAIRPORT_PID"; then
             kill -9 "$SHAIRPORT_PID" 2>/dev/null || true
         fi
         SHAIRPORT_PID=""
@@ -204,13 +212,11 @@ SPIKE_PID=""
 set -e
 
 # AudioSpike exits 0 on stdin EOF, which is also what it sees when shairport-sync dies. Check
-# before cleanup kills it; a zombie (stat Z) counts as dead because `kill -0` still succeeds on it.
+# before cleanup kills it. Only when AudioSpike exited 0: if AudioSpike crashed, shairport-sync
+# dies of SIGPIPE afterwards, and AudioSpike's own status is the one to report.
 SHAIRPORT_DIED=0
-if [ -n "$SHAIRPORT_PID" ]; then
-    SHAIRPORT_STAT="$(ps -o stat= -p "$SHAIRPORT_PID" 2>/dev/null || true)"
-    case "$SHAIRPORT_STAT" in
-        ""|Z*) SHAIRPORT_DIED=1 ;;
-    esac
+if [ "$SPIKE_STATUS" -eq 0 ] && [ -n "$SHAIRPORT_PID" ] && ! process_alive "$SHAIRPORT_PID"; then
+    SHAIRPORT_DIED=1
 fi
 
 cleanup

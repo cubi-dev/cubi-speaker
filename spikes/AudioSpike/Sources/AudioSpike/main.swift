@@ -111,12 +111,21 @@ import SpeakerCore
     }
 
     private func tick() {
-        let level = ring.level
-        tally.observe(totalUnderruns: ring.underrunCount, audible: level > 0.001)
+        let level = sampleRing()
 
         ticks += 1
         guard ticks % 50 == 0 else { return }
         printStatus(level: level)
+    }
+
+    /// Feeds the tally and returns the level. Order matters (see `UnderrunTally.observe`): the
+    /// underrun count first, then `isPrimed`, then `level`.
+    private func sampleRing() -> Float {
+        let total = ring.underrunCount
+        let primed = ring.isPrimed
+        let level = ring.level
+        tally.observe(totalUnderruns: total, isPrimed: primed, level: level)
+        return level
     }
 
     private func engineDeviceLabel() -> String {
@@ -157,8 +166,7 @@ import SpeakerCore
         for source in signalSources { source.cancel() }
         signalSources.removeAll()
         // Print before stop(): stop() discards the ring, which would always show fill=0.
-        tally.observe(totalUnderruns: ring.underrunCount, audible: ring.level > 0.001)
-        printStatus(level: ring.level)
+        printStatus(level: sampleRing())
         player.stop()
         writeStderr("AudioSpike: exiting (\(reason))\n")
         Task { @MainActor in

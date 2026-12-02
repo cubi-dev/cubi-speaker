@@ -4,6 +4,9 @@
 /// of every input session: the final drain after Shairport Sync stops writing, and the silence
 /// lead-in that the stdout backend writes all at once on resume. Only underruns between the first
 /// and the last audible block of a session are stream underruns.
+///
+/// Limit: a session ends only when the reader reports 2 s of quiet, so a pause shorter than that
+/// counts its drain and lead-in as stream underruns.
 public struct UnderrunTally: Sendable {
     /// Stream underruns from sessions that have ended.
     private var closedSessions = 0
@@ -14,6 +17,17 @@ public struct UnderrunTally: Sendable {
     private var total = 0
 
     public init() {}
+
+    /// RMS above this counts as audible.
+    public static let audibleLevel: Float = 0.001
+
+    /// Feeds one sample of the ring. Load `underrunCount` first, then `isPrimed`, then `level`:
+    /// the ring clears `primed` before it bumps the count, so a sample that sees a new underrun
+    /// also sees `primed == false`. The drain block at a pause still carries real audio, so it is
+    /// audible only while primed.
+    public mutating func observe(totalUnderruns: Int, isPrimed: Bool, level: Float) {
+        observe(totalUnderruns: totalUnderruns, audible: isPrimed && level > Self.audibleLevel)
+    }
 
     /// Feeds one sample of the ring's underrun total and whether the block was audible.
     public mutating func observe(totalUnderruns: Int, audible: Bool) {

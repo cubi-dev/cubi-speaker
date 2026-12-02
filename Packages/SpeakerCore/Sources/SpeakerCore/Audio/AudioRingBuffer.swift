@@ -137,8 +137,10 @@ public final class AudioRingBuffer: @unchecked Sendable {
             copy(from: r, count: copied, left: left, right: right)
             zero(left + copied, count: frames - copied)
             zero(right + copied, count: frames - copied)
-            sc_atomic_i64_store(underruns, sc_atomic_i64_load(underruns) + 1)
+            // Clear `primed` first: a reader that loads the count, then `isPrimed`, and sees the
+            // new count is then guaranteed to see `primed == false` (release/acquire order).
             sc_atomic_i64_store(primed, 0)
+            sc_atomic_i64_store(underruns, sc_atomic_i64_load(underruns) + 1)
         } else {
             copy(from: r, count: frames, left: left, right: right)
             copied = frames
@@ -163,7 +165,8 @@ public final class AudioRingBuffer: @unchecked Sendable {
         storeLevel(0)
     }
 
-    /// Back to a fresh ring for a new stream: positions, priming, level, and the underrun count.
+    /// Back to a fresh ring for a new stream: positions, priming, level, and the underrun and
+    /// dropped-frame counts.
     /// Only legal once the producer is cancelled and the engine is stopped.
     public func reset() {
         sc_atomic_i64_store(writePosition, 0)
