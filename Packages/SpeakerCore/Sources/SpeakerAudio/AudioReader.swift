@@ -78,6 +78,10 @@ public final class AudioReader: @unchecked Sendable {
     private var closeWaiters: [CheckedContinuation<Void, Never>] = []
 
     /// Takes ownership of `fileDescriptor`; it is closed in the read source's cancel handler.
+    ///
+    /// After `start()`, the owner must call `cancel()`: the read source's cancel handler keeps
+    /// `self` alive until then, so a started reader that is never cancelled leaks with its
+    /// descriptor.
     public init(fileDescriptor: Int32, ring: AudioRingBuffer) {
         precondition(fileDescriptor >= 0, "AudioReader requires a valid file descriptor")
         self.fileDescriptor = fileDescriptor

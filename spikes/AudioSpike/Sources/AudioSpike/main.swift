@@ -8,7 +8,13 @@ import SpeakerCore
 ///
 /// Reads raw 44 100 Hz S16_LE stereo PCM from stdin (piped from `shairport-sync` with the `stdout`
 /// backend), plays it via `AudioPlayer`, and prints one status line per second to stderr:
-///   `fill=<ms> underruns=<n> level=<0.00> device="<name>" engine=<running|stopped>`
+///   `fill=<ms>ms underruns=<n> boundary=<n> dropped=<frames> level=<0.00> device="<name>"
+///    engine_device="<name>" engine=<running|stopped>`
+/// `underruns` counts only underruns inside a stream; `boundary` counts the ones at stream edges
+/// (final drain on pause, silence lead-in on resume), see `UnderrunTally`. `dropped` counts frames
+/// lost because the ring was full; the stdout backend's lead-in burst adds up to about 1 s of
+/// silence there at each stream start. `device` is the device asked for; `engine_device` is the
+/// device the HAL output unit is bound to.
 ///
 /// Options:
 ///   --device <UID>   Pin playback to a specific CoreAudio device UID instead of following default.
@@ -23,8 +29,7 @@ import SpeakerCore
     private var pollTimer: DispatchSourceTimer?
     private var signalSources: [DispatchSourceSignal] = []
     private var ticks = 0
-    private var heardAudio = false
-    private var baselineUnderruns = 0
+    private var tally = UnderrunTally()
     private var finished = false
 
     init(pinnedUID: String?) {
@@ -47,6 +52,7 @@ import SpeakerCore
         }
         reader.onInputStopped = { [weak self] in
             guard let self, !self.finished else { return }
+            self.tally.inputStopped()
             self.player.stop()
         }
         reader.onEndOfFile = { [weak self] in
@@ -106,24 +112,27 @@ import SpeakerCore
 
     private func tick() {
         let level = ring.level
-        let totalUnderruns = ring.underrunCount
-        if !heardAudio && level > 0.001 {
-            heardAudio = true
-            baselineUnderruns = totalUnderruns
-        }
+        tally.observe(totalUnderruns: ring.underrunCount, audible: level > 0.001)
 
         ticks += 1
         guard ticks % 50 == 0 else { return }
-        printStatus(level: level, totalUnderruns: totalUnderruns)
+        printStatus(level: level)
     }
 
-    private func printStatus(level: Float, totalUnderruns: Int) {
+    private func engineDeviceLabel() -> String {
+        guard let id = player.outputDeviceID else { return "none" }
+        return devices.all.first(where: { $0.id == id })?.name ?? "id \(id)"
+    }
+
+    private func printStatus(level: Float) {
         let fillMs = Int((Double(ring.fillFrames) / PCMFormat.sampleRate * 1000.0).rounded())
-        let underruns = heardAudio ? max(0, totalUnderruns - baselineUnderruns) : 0
         let levelText = String(format: "%.2f", Double(level))
         let deviceName = currentDeviceLabel().replacingOccurrences(of: "\"", with: "\\\"")
+        let engineDevice = engineDeviceLabel().replacingOccurrences(of: "\"", with: "\\\"")
         let engineState = player.isRunning ? "running" : "stopped"
-        writeStderr("fill=\(fillMs)ms underruns=\(underruns) level=\(levelText) device=\"\(deviceName)\" engine=\(engineState)\n")
+        writeStderr("fill=\(fillMs)ms underruns=\(tally.streamUnderruns) boundary=\(tally.boundaryUnderruns) "
+            + "dropped=\(ring.droppedFrames) level=\(levelText) device=\"\(deviceName)\" "
+            + "engine_device=\"\(engineDevice)\" engine=\(engineState)\n")
     }
 
     private func installSignalHandlers() {
@@ -147,8 +156,10 @@ import SpeakerCore
         pollTimer = nil
         for source in signalSources { source.cancel() }
         signalSources.removeAll()
+        // Print before stop(): stop() discards the ring, which would always show fill=0.
+        tally.observe(totalUnderruns: ring.underrunCount, audible: ring.level > 0.001)
+        printStatus(level: ring.level)
         player.stop()
-        printStatus(level: ring.level, totalUnderruns: ring.underrunCount)
         writeStderr("AudioSpike: exiting (\(reason))\n")
         Task { @MainActor in
             await reader.cancel()

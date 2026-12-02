@@ -158,7 +158,9 @@ cleanup() {
         wait "$CAT_PID" 2>/dev/null || true
         CAT_PID=""
     fi
-    exec 3<&- 2>/dev/null || true
+    # Braces scope the 2>/dev/null; a bare `exec 3<&- 2>/dev/null` would silence the script's
+    # stderr for good, hiding every message printed after cleanup.
+    { exec 3<&-; } 2>/dev/null || true
     rm -f "$PID_FIFO"
 }
 
@@ -201,5 +203,20 @@ SPIKE_STATUS=$?
 SPIKE_PID=""
 set -e
 
+# AudioSpike exits 0 on stdin EOF, which is also what it sees when shairport-sync dies. Check
+# before cleanup kills it; a zombie (stat Z) counts as dead because `kill -0` still succeeds on it.
+SHAIRPORT_DIED=0
+if [ -n "$SHAIRPORT_PID" ]; then
+    SHAIRPORT_STAT="$(ps -o stat= -p "$SHAIRPORT_PID" 2>/dev/null || true)"
+    case "$SHAIRPORT_STAT" in
+        ""|Z*) SHAIRPORT_DIED=1 ;;
+    esac
+fi
+
 cleanup
+if [ "$SHAIRPORT_DIED" -eq 1 ]; then
+    echo "error: shairport-sync exited before AudioSpike; last lines of $STDERR_OUT:" >&2
+    tail -n 20 "$STDERR_OUT" >&2 || true
+    exit 1
+fi
 exit "$SPIKE_STATUS"

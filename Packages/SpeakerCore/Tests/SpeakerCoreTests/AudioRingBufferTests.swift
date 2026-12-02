@@ -240,3 +240,13 @@ private func render(_ r: AudioRingBuffer, _ n: Int) -> (left: [Float], right: [F
     #expect(out.right == [-1, -2, -3, -4].map { floatSample(Int16($0)) })
     #expect(r.fillFrames == 6_000 - 5)
 }
+
+@Test func overflowCountsDroppedFrames() {   // Round 3 review C3
+    let r = AudioRingBuffer(capacityFrames: 100, targetFrames: 10, trimAboveFrames: 50, driftBandFrames: 2)
+    #expect(write(r, frames: 90, value: 1) == 90)
+    #expect(r.droppedFrames == 0)
+    #expect(write(r, frames: 25, value: 1) == 10)
+    #expect(r.droppedFrames == 15)
+    r.reset()
+    #expect(r.droppedFrames == 0)
+}

@@ -21,6 +21,7 @@ public final class AudioRingBuffer: @unchecked Sendable {
     private let primed: OpaquePointer
     private let underruns: OpaquePointer
     private let levelBits: OpaquePointer
+    private let dropped: OpaquePointer
 
     public init(capacityFrames: Int = 44_100, targetFrames: Int = 4_410,
                 trimAboveFrames: Int = 13_230, driftBandFrames: Int = 882) {
@@ -39,6 +40,7 @@ public final class AudioRingBuffer: @unchecked Sendable {
         primed = Self.makeAtomic()
         underruns = Self.makeAtomic()
         levelBits = Self.makeAtomic()
+        dropped = Self.makeAtomic()
     }
 
     deinit {
@@ -47,6 +49,7 @@ public final class AudioRingBuffer: @unchecked Sendable {
         sc_atomic_i64_destroy(primed)
         sc_atomic_i64_destroy(underruns)
         sc_atomic_i64_destroy(levelBits)
+        sc_atomic_i64_destroy(dropped)
         storage.deinitialize(count: capacityFrames * PCMFormat.channels)
         storage.deallocate()
     }
@@ -60,7 +63,11 @@ public final class AudioRingBuffer: @unchecked Sendable {
         let offered = samples.count / 2
         let w = Int(sc_atomic_i64_load(writePosition))
         let r = Int(sc_atomic_i64_load(readPosition))
-        let n = min(offered, capacityFrames - (w - r))
+        let n = max(min(offered, capacityFrames - (w - r)), 0)
+        if n < offered {
+            // Producer is the only writer of `dropped`, so load plus store is enough.
+            sc_atomic_i64_store(dropped, sc_atomic_i64_load(dropped) + Int64(offered - n))
+        }
         guard n > 0 else { return 0 }
         var frame = 0
         while frame < n {
@@ -163,6 +170,7 @@ public final class AudioRingBuffer: @unchecked Sendable {
         sc_atomic_i64_store(readPosition, 0)
         sc_atomic_i64_store(primed, 0)
         sc_atomic_i64_store(underruns, 0)
+        sc_atomic_i64_store(dropped, 0)
         storeLevel(0)
     }
 
@@ -177,6 +185,8 @@ public final class AudioRingBuffer: @unchecked Sendable {
     }
     public var isPrimed: Bool { sc_atomic_i64_load(primed) != 0 }
     public var underrunCount: Int { Int(sc_atomic_i64_load(underruns)) }
+    /// Frames `write` could not store because the ring was full, since the last `reset`.
+    public var droppedFrames: Int { Int(sc_atomic_i64_load(dropped)) }
     /// RMS of the last rendered block, 0...1.
     public var level: Float { Float(bitPattern: UInt32(truncatingIfNeeded: sc_atomic_i64_load(levelBits))) }
 

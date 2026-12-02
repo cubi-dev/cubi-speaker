@@ -7,6 +7,9 @@ import SpeakerCore
 /// (or the Mac's current default output).
 @MainActor public final class AudioPlayer {
     public private(set) var isRunning = false
+    /// The device the HAL output unit is bound to right now, read back from the unit. It can
+    /// differ from what `setOutput` asked for when binding failed.
+    public var outputDeviceID: AudioDeviceID? { currentOutputDeviceID() }
 
     private let ring: AudioRingBuffer
     private let sourceFormat: AVAudioFormat

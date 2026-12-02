@@ -17,7 +17,7 @@ public struct OutputDevice: Equatable, Sendable, Identifiable {
 /// The Mac's output devices and its default output, kept current by CoreAudio listeners that
 /// deliver on the main queue.
 @MainActor public final class OutputDevices {
-    /// Not hidden, at least one output stream; built-in first, then by name.
+    /// Not hidden, not private, at least one output stream; built-in first, then by name.
     public private(set) var all: [OutputDevice] = []
     public private(set) var defaultDevice: OutputDevice?
     /// The device list or the default output changed.
@@ -71,7 +71,10 @@ public struct OutputDevice: Equatable, Sendable, Identifiable {
 
     // MARK: Private
 
-    private func refresh() {
+    /// Re-reads the devices and the default output. Returns whether either changed.
+    @discardableResult
+    private func refresh() -> Bool {
+        let previous = (all, defaultDevice)
         let ids = Self.deviceIDs()
         all = ids.compactMap(Self.describe).sorted {
             if $0.isBuiltIn != $1.isBuiltIn { return $0.isBuiltIn }
@@ -81,6 +84,7 @@ public struct OutputDevice: Equatable, Sendable, Identifiable {
         }
         let defaultID = Self.defaultOutputDeviceID()
         defaultDevice = defaultID.flatMap { id in all.first { $0.id == id } ?? Self.describe(id) }
+        return previous.0 != all || previous.1 != defaultDevice
     }
 
     private nonisolated static let watchedSelectors = [kAudioHardwarePropertyDevices,
@@ -101,13 +105,17 @@ public struct OutputDevice: Equatable, Sendable, Identifiable {
             if Thread.isMainThread {
                 MainActor.assumeIsolated {
                     guard let owner else { return }
-                    owner.refresh()
+                    // Hidden and private devices (such as the per-process aggregate that
+                    // AVAudioEngine creates) also fire this listener; skip no-op changes.
+                    guard owner.refresh() else { return }
                     owner.onChange?()
                 }
             } else {
                 Task { @MainActor [weak owner] in
                     guard let owner else { return }
-                    owner.refresh()
+                    // Hidden and private devices (such as the per-process aggregate that
+                    // AVAudioEngine creates) also fire this listener; skip no-op changes.
+                    guard owner.refresh() else { return }
                     owner.onChange?()
                 }
             }
@@ -131,7 +139,7 @@ public struct OutputDevice: Equatable, Sendable, Identifiable {
     }
 
     private nonisolated static func describe(_ id: AudioDeviceID) -> OutputDevice? {
-        guard outputStreamCount(id) > 0, !isHidden(id),
+        guard outputStreamCount(id) > 0, !isHidden(id), !isPrivate(id),
               let uid = string(id, kAudioDevicePropertyDeviceUID),
               let name = string(id, kAudioObjectPropertyName) else { return nil }
         return OutputDevice(id: id, uid: uid, name: name,
@@ -147,6 +155,23 @@ public struct OutputDevice: Equatable, Sendable, Identifiable {
 
     private nonisolated static func isHidden(_ id: AudioDeviceID) -> Bool {
         (uint32(id, kAudioDevicePropertyIsHidden) ?? 0) != 0
+    }
+
+    /// CoreAudio gives each process that opens an output unit a private aggregate device named
+    /// `CADefaultDeviceAggregate-<pid>-0`, which is not hidden. Skip private aggregates and private
+    /// endpoints; user-made Multi-Output and Aggregate devices are public and stay listed.
+    private nonisolated static func isPrivate(_ id: AudioDeviceID) -> Bool {
+        if (uint32(id, kAudioEndPointDevicePropertyIsPrivate) ?? 0) != 0 { return true }
+        guard uint32(id, kAudioObjectPropertyClass) == kAudioAggregateDeviceClassID else { return false }
+        var address = address(kAudioAggregateDevicePropertyComposition)
+        var value: Unmanaged<CFDictionary>?
+        var size = UInt32(MemoryLayout<Unmanaged<CFDictionary>?>.size)
+        let status = withUnsafeMutablePointer(to: &value) {
+            AudioObjectGetPropertyData(id, &address, 0, nil, &size, $0)
+        }
+        guard status == noErr, let value else { return false }
+        let composition = value.takeRetainedValue() as NSDictionary
+        return (composition[kAudioAggregateDeviceIsPrivateKey] as? NSNumber)?.boolValue == true
     }
 
     private nonisolated static func uint32(_ id: AudioDeviceID, _ selector: AudioObjectPropertySelector) -> UInt32? {
