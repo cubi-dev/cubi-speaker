@@ -1,0 +1,213 @@
+import Darwin
+import Dispatch
+import Foundation
+import SpeakerAudio
+import SpeakerCore
+
+/// Command-line driver for the Task 3 audio spike.
+///
+/// Reads raw 44 100 Hz S16_LE stereo PCM from stdin (piped from `shairport-sync` with the `stdout`
+/// backend), plays it via `AudioPlayer`, and prints one status line per second to stderr:
+///   `fill=<ms> underruns=<n> level=<0.00> device="<name>" engine=<running|stopped>`
+///
+/// Options:
+///   --device <UID>   Pin playback to a specific CoreAudio device UID instead of following default.
+///   --list-devices   Print available output devices to stdout and exit.
+@MainActor final class SpikeRunner {
+    private let pinnedUID: String?
+    private let ring = AudioRingBuffer()
+    private let devices = OutputDevices()
+    private let player: AudioPlayer
+    private let reader: AudioReader
+
+    private var pollTimer: DispatchSourceTimer?
+    private var signalSources: [DispatchSourceSignal] = []
+    private var ticks = 0
+    private var heardAudio = false
+    private var baselineUnderruns = 0
+    private var finished = false
+
+    init(pinnedUID: String?) {
+        self.pinnedUID = pinnedUID
+        self.player = AudioPlayer(ring: ring)
+        self.reader = AudioReader(fileDescriptor: STDIN_FILENO, ring: ring)
+    }
+
+    func run() -> Never {
+        installSignalHandlers()
+        syncOutputSelection(initial: true)
+
+        devices.onChange = { [weak self] in
+            self?.syncOutputSelection(initial: false)
+        }
+
+        reader.onInputStarted = { [weak self] in
+            guard let self, !self.finished else { return }
+            self.player.start()
+        }
+        reader.onInputStopped = { [weak self] in
+            guard let self, !self.finished else { return }
+            self.player.stop()
+        }
+        reader.onEndOfFile = { [weak self] in
+            self?.shutdown(reason: "eof")
+        }
+
+        startStatusTimer()
+        reader.start()
+        // Keep the real main thread alive (unlike dispatchMain(), which exits the main pthread
+        // and runs DispatchQueue.main blocks on worker threads where MainActor.assumeIsolated traps).
+        RunLoop.main.add(Port(), forMode: .default)
+        RunLoop.main.run()
+        exit(0)
+    }
+
+    private func syncOutputSelection(initial: Bool) {
+        if let pinnedUID {
+            if let dev = devices.all.first(where: { $0.uid == pinnedUID }) {
+                player.setOutput(dev.id)
+            } else {
+                if initial {
+                    writeStderr("AudioSpike: device UID \"\(pinnedUID)\" not connected; falling back to default output\n")
+                }
+                player.setOutput(nil)
+            }
+        } else if initial {
+            player.setOutput(nil)
+        } else {
+            player.defaultOutputChanged()
+        }
+    }
+
+    private func currentDeviceLabel() -> String {
+        if let pinnedUID {
+            if let dev = devices.all.first(where: { $0.uid == pinnedUID }) {
+                return dev.name
+            }
+            let fallback = devices.defaultDevice?.name ?? "none"
+            return "\(fallback) (fallback; \(pinnedUID) missing)"
+        }
+        return devices.defaultDevice?.name ?? "none"
+    }
+
+    private func startStatusTimer() {
+        // Sample level every 20 ms so we detect the first non-silent block promptly after the
+        // lead-in silence burst, and print one status line every 50 ticks (1.0 s).
+        let timer = DispatchSource.makeTimerSource(queue: .main)
+        timer.schedule(deadline: .now() + .milliseconds(20), repeating: .milliseconds(20), leeway: .milliseconds(5))
+        timer.setEventHandler { [weak self] in
+            MainActor.assumeIsolated {
+                self?.tick()
+            }
+        }
+        pollTimer = timer
+        timer.resume()
+    }
+
+    private func tick() {
+        let level = ring.level
+        let totalUnderruns = ring.underrunCount
+        if !heardAudio && level > 0.001 {
+            heardAudio = true
+            baselineUnderruns = totalUnderruns
+        }
+
+        ticks += 1
+        guard ticks % 50 == 0 else { return }
+        printStatus(level: level, totalUnderruns: totalUnderruns)
+    }
+
+    private func printStatus(level: Float, totalUnderruns: Int) {
+        let fillMs = Int((Double(ring.fillFrames) / PCMFormat.sampleRate * 1000.0).rounded())
+        let underruns = heardAudio ? max(0, totalUnderruns - baselineUnderruns) : 0
+        let levelText = String(format: "%.2f", Double(level))
+        let deviceName = currentDeviceLabel().replacingOccurrences(of: "\"", with: "\\\"")
+        let engineState = player.isRunning ? "running" : "stopped"
+        writeStderr("fill=\(fillMs)ms underruns=\(underruns) level=\(levelText) device=\"\(deviceName)\" engine=\(engineState)\n")
+    }
+
+    private func installSignalHandlers() {
+        for sig in [SIGINT, SIGTERM] {
+            signal(sig, SIG_IGN)
+            let source = DispatchSource.makeSignalSource(signal: sig, queue: .main)
+            source.setEventHandler { [weak self] in
+                MainActor.assumeIsolated {
+                    self?.shutdown(reason: "signal \(sig)")
+                }
+            }
+            source.resume()
+            signalSources.append(source)
+        }
+    }
+
+    private func shutdown(reason: String) {
+        guard !finished else { return }
+        finished = true
+        pollTimer?.cancel()
+        pollTimer = nil
+        for source in signalSources { source.cancel() }
+        signalSources.removeAll()
+        player.stop()
+        printStatus(level: ring.level, totalUnderruns: ring.underrunCount)
+        writeStderr("AudioSpike: exiting (\(reason))\n")
+        Task { @MainActor in
+            await reader.cancel()
+            exit(0)
+        }
+    }
+}
+
+private func writeStdout(_ text: String) {
+    if let data = text.data(using: .utf8) {
+        try? FileHandle.standardOutput.write(contentsOf: data)
+    }
+}
+
+private func writeStderr(_ text: String) {
+    if let data = text.data(using: .utf8) {
+        try? FileHandle.standardError.write(contentsOf: data)
+    }
+}
+
+// MARK: - CLI parsing
+
+var pinnedUID: String?
+var listDevicesOnly = false
+let args = Array(CommandLine.arguments.dropFirst())
+var index = 0
+while index < args.count {
+    switch args[index] {
+    case "--device":
+        guard index + 1 < args.count else {
+            writeStderr("Usage: AudioSpike [--device <UID>] [--list-devices]\n")
+            exit(2)
+        }
+        pinnedUID = args[index + 1]
+        index += 2
+    case "--list-devices":
+        listDevicesOnly = true
+        index += 1
+    case "-h", "--help":
+        writeStderr("Usage: AudioSpike [--device <UID>] [--list-devices]\n")
+        exit(0)
+    default:
+        writeStderr("Unknown option: \(args[index])\nUsage: AudioSpike [--device <UID>] [--list-devices]\n")
+        exit(2)
+    }
+}
+
+MainActor.assumeIsolated {
+    if listDevicesOnly {
+        let devices = OutputDevices()
+        let defaultID = devices.defaultDevice?.id
+        for dev in devices.all {
+            let mark = dev.id == defaultID ? "*" : " "
+            let kind = dev.isBuiltIn ? "built-in" : "external"
+            writeStdout("\(mark) [\(dev.id)] \(dev.name) | uid=\(dev.uid) | \(kind)\n")
+        }
+        exit(0)
+    }
+
+    let runner = SpikeRunner(pinnedUID: pinnedUID)
+    runner.run()
+}
