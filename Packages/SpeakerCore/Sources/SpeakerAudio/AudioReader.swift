@@ -10,7 +10,7 @@ import SpeakerCore
 /// thread, because Shairport Sync writes stdout with blocking `write()` calls and a slow reader
 /// would stall it. Callbacks are posted to the main queue and gated against `cancel()`.
 public final class AudioReader: @unchecked Sendable {
-    /// First bytes, or first bytes after 2 s of quiet.
+    /// First bytes, or first bytes after 3 s of quiet.
     public var onInputStarted: (@MainActor () -> Void)? {
         get { shared.withLock { $0.onInputStarted } }
         set {
@@ -23,7 +23,7 @@ public final class AudioReader: @unchecked Sendable {
             withExtendedLifetime(newValue) {}
         }
     }
-    /// 2 s with no bytes.
+    /// 3 s with no bytes.
     public var onInputStopped: (@MainActor () -> Void)? {
         get { shared.withLock { $0.onInputStopped } }
         set {
@@ -49,7 +49,7 @@ public final class AudioReader: @unchecked Sendable {
         }
     }
 
-    private static let quietInterval: DispatchTimeInterval = .seconds(2)
+    private static let quietInterval: DispatchTimeInterval = .seconds(3)
     private static let bufferSize = 64 * 1024
     /// Cap reads per dispatch turn (512 KB) so continuously readable descriptors cannot starve
     /// `onInputStarted`, `quietTimer`, or `cancel()`. `DispatchSourceRead` re-fires immediately.

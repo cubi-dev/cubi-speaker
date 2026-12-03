@@ -5,7 +5,7 @@
 /// lead-in that the stdout backend writes all at once on resume. Only underruns between the first
 /// and the last audible block of a session are stream underruns.
 ///
-/// Limit: a session ends only when the reader reports 2 s of quiet, so a pause shorter than that
+/// Limit: a session ends only when the reader reports 3 s of quiet, so a pause shorter than that
 /// counts its drain and lead-in as stream underruns.
 public struct UnderrunTally: Sendable {
     /// Stream underruns from sessions that have ended.
