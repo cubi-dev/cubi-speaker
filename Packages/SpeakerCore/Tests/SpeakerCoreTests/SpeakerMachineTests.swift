@@ -375,3 +375,45 @@ private func machineAfterQuietSender() -> SpeakerMachine {
     _ = machine.handle(.userTurnedOn)
     #expect(machine.handle(.childStartFailed(log: ["x"])) == [.runPreflight])
 }
+
+@Test func healthyCountsOnlyWhileRunning() {
+    // Review 8-13 (Opus F1): a 60 s timer from an earlier child must not reset the backoff
+    // while the machine waits to restart or is stopped.
+    var machine = runningMachine()
+    _ = machine.handle(.childExited(log: ["x"]))
+    _ = machine.handle(.preflightFinished(nil))          // scheduleRestart(after: 1)
+    #expect(machine.handle(.childHealthy) == [])          // stale, ignored
+    _ = machine.handle(.restartTimerFired)
+    _ = machine.handle(.preflightFinished(nil))
+    _ = machine.handle(.childStarted)
+    _ = machine.handle(.childExited(log: ["x"]))
+    #expect(machine.handle(.preflightFinished(nil)) == [.scheduleRestart(after: 2)])
+}
+
+@Test func sessionWhileOffOrStoppingDoesNotNotify() {
+    // Review 8-13 (Opus F3): a pbeg queued behind a turn-off must not notify.
+    var machine = runningMachine()
+    _ = machine.handle(.userTurnedOff)
+    #expect(machine.handle(.sessionBegan) == [])
+    #expect(machine.sessionActive == false)
+    #expect(machine.handle(.notifyGraceFired) == [])
+
+    var restarting = runningMachine()
+    _ = restarting.handle(.settingsNeedRestart)          // idle: stopChild, phase stopping
+    #expect(restarting.handle(.sessionBegan) == [])
+}
+
+@Test func lateNameAndSenderWhileOffAreDropped() {
+    // Re-review 8-13 (gpt-6-luna max F2): snam and daid that arrive after a turn-off must not
+    // reach the next session.
+    var machine = runningMachine()
+    _ = machine.handle(.userTurnedOff)
+    _ = machine.handle(.childExited(log: []))
+    // The metadata reader outlives the child, so buffered snam and daid can land now.
+    _ = machine.handle(.deviceName("Old"))
+    _ = machine.handle(.senderID("S"))
+    _ = machine.handle(.userTurnedOn)
+    _ = machine.handle(.preflightFinished(nil))
+    _ = machine.handle(.childStarted)
+    #expect(machine.handle(.sessionBegan) == [.scheduleNotifyGrace(after: 0.5)])
+}

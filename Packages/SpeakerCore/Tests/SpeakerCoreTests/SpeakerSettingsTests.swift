@@ -105,3 +105,13 @@ private func makeStore() -> UserDefaults {
     #expect(fallback.speakerName == "Mac Speaker")
     #expect(fallback.showInNotch == true)
 }
+
+@Test func invalidStoredNameTakesDefault() {
+    // Review 8-13 (Hy4 F1): a hand-edited name with % or a line break never reaches the renderer.
+    let store = makeStore()
+    store.set(Data(#"{"speakerName":"50% off\n","startingVolumeDB":-10}"#.utf8), forKey: SettingsStore.key)
+    let loaded = SettingsStore.load(from: store, computerName: "Mac")
+    #expect(loaded.speakerName == "Mac Speaker")
+    #expect(loaded.startingVolumeDB == -10)
+    #expect(loaded.validationErrors == [])
+}

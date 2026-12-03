@@ -242,6 +242,9 @@ public struct SpeakerMachine: Equatable, Sendable {
     }
 
     private mutating func childHealthy() -> [SpeakerEffect] {
+        // A 60 s timer from an earlier child can fire after that child crashed. It counts only
+        // while a child runs; the app also cancels the timer when the child exits.
+        guard phase == .running, stopReason == nil else { return [] }
         policy.markHealthy()
         return []
     }
@@ -288,7 +291,14 @@ public struct SpeakerMachine: Equatable, Sendable {
 
     // MARK: - Sessions and notifications
 
+    /// Session metadata counts only from a child that runs and is not being stopped.
+    private var acceptsMetadata: Bool {
+        wantsOn && phase == .running && stopReason == nil
+    }
+
     private mutating func sessionBegan() -> [SpeakerEffect] {
+        // A pbeg that was queued behind a turn-off or a stop belongs to a child on its way out.
+        guard acceptsMetadata else { return [] }
         var effects: [SpeakerEffect] = []
         var forgottenSenderID: String?
         if let quiet = quietSenderID {
@@ -339,6 +349,9 @@ public struct SpeakerMachine: Equatable, Sendable {
     private mutating func deviceName(_ name: String) -> [SpeakerEffect] {
         // An empty snam counts as missing.
         let name = name.isEmpty ? nil : name
+        // The metadata reader outlives the child: an snam buffered by a stopped child must not
+        // reach the next session.
+        guard acceptsMetadata else { return [] }
         storedDeviceName = name
         guard sessionActive, notification == .gracePending, let name else { return [] }
         notification = .notified
@@ -352,7 +365,8 @@ public struct SpeakerMachine: Equatable, Sendable {
     }
 
     private mutating func senderID(_ id: String) -> [SpeakerEffect] {
-        // An empty daid counts as missing.
+        // An empty daid counts as missing. Like snam, it counts only from a running child.
+        guard acceptsMetadata else { return [] }
         storedSenderID = id.isEmpty ? nil : id
         return []
     }

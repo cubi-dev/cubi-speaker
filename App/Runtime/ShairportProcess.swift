@@ -86,9 +86,11 @@ enum ShairportProcessError: Error, CustomStringConvertible {
         child.terminationHandler = { [weak self] finished in
             let pid = finished.processIdentifier
             // The exit can be reported before the readability handler has seen the last
-            // stderr bytes, which hold the fatal error. Drain to end of file first.
+            // stderr bytes, which hold the fatal error. Take what is already in the pipe
+            // without blocking: a process the child forked may still hold the write end, so
+            // waiting for end of file could hang `stop()` forever.
             stderrReader.readabilityHandler = nil
-            let rest = (try? stderrReader.readToEnd()) ?? Data()
+            let rest = Self.readAvailableNow(stderrReader.fileDescriptor)
             let log = tail.withLock { state in
                 if !rest.isEmpty { Self.append(String(decoding: rest, as: UTF8.self), to: &state) }
                 if !state.partial.isEmpty {
@@ -147,16 +149,20 @@ enum ShairportProcessError: Error, CustomStringConvertible {
     /// Stops a child that outlived the app. The pid file alone is not trusted: the process
     /// arguments must still contain our config path, so a recycled pid is never signalled.
     nonisolated static func cleanUpOrphan(paths: AppPaths) {
-        defer { try? FileManager.default.removeItem(at: paths.pidFile) }
-
         guard let data = try? Data(contentsOf: paths.pidFile),
               let text = String(data: data, encoding: .utf8),
               let pid = Int32(text.trimmingCharacters(in: .whitespacesAndNewlines)),
               pid > 0,
-              isAlive(pid),
-              let args = arguments(of: pid),
-              args.contains(paths.config.path)
-        else { return }
+              isAlive(pid)
+        else {
+            try? FileManager.default.removeItem(at: paths.pidFile)
+            return
+        }
+        // A live pid whose arguments cannot be read keeps the pid file, so a later launch can
+        // try again instead of losing track of a possible orphan.
+        guard let args = arguments(of: pid) else { return }
+        defer { try? FileManager.default.removeItem(at: paths.pidFile) }
+        guard args.contains(paths.config.path) else { return }
 
         _ = kill(pid, SIGTERM)
         let deadline = Date().addingTimeInterval(2)
@@ -205,6 +211,20 @@ enum ShairportProcessError: Error, CustomStringConvertible {
         if state.lines.count > 20 {
             state.lines.removeFirst(state.lines.count - 20)
         }
+    }
+
+    /// Reads whatever the pipe holds right now and stops at the first empty or would-block read.
+    nonisolated private static func readAvailableNow(_ descriptor: Int32) -> Data {
+        let flags = fcntl(descriptor, F_GETFL)
+        guard flags >= 0, fcntl(descriptor, F_SETFL, flags | O_NONBLOCK) == 0 else { return Data() }
+        var result = Data()
+        var buffer = [UInt8](repeating: 0, count: 4096)
+        while result.count < 64 * 1024 {
+            let count = buffer.withUnsafeMutableBytes { read(descriptor, $0.baseAddress, $0.count) }
+            guard count > 0 else { break }
+            result.append(contentsOf: buffer[0..<count])
+        }
+        return result
     }
 
     nonisolated private static func isAlive(_ pid: Int32) -> Bool {

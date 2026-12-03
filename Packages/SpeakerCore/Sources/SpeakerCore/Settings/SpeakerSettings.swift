@@ -109,6 +109,11 @@ public enum SettingsStore {
               let partial = try? JSONDecoder().decode(PartialSettings.self, from: data)
         else { return settings }
         settings.apply(partial)
+        // A hand-edited name that fails validation never reaches the config renderer.
+        let nameErrors = settings.validationErrors.filter { $0 != .passwordHasControlCharacters }
+        if !nameErrors.isEmpty {
+            settings.speakerName = SpeakerSettings.defaults(computerName: computerName).speakerName
+        }
         return settings
     }
 
