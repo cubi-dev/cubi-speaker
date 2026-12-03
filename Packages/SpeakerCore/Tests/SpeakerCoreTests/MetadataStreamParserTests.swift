@@ -55,7 +55,8 @@ private let pend = MetadataItem(type: FourCC("ssnc"), code: FourCC("pend"), data
 
 @Test func dropsBufferPastFourMegabytes() {
     // An item that never closes within 4 MB is dropped, so its late closing tag yields nothing.
-    // Without the drop, the "x" characters would decode as base64 into a second, bogus item.
+    // Without the drop, the late closing tag would complete the stuck item, and the parser would
+    // return a bogus pvol item (its 4 MB + 1 "x" run is not valid base64, so its data is nil).
     var p = MetadataStreamParser()
     let open = "<item><type>73736e63</type><code>70766f6c</code><length>0</length>\n<data encoding=\"base64\">\n"
     var stuck = Data(open.utf8)

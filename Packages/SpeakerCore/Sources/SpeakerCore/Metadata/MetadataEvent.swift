@@ -88,9 +88,11 @@ public enum MetadataEventDecoder {
     /// wraps between `start` and `current` still gives the right result.
     private static func progress(_ data: Data?) -> PlaybackProgress? {
         guard let data else { return nil }
-        let parts = String(decoding: data, as: UTF8.self).split(separator: "/").compactMap { UInt32($0) }
-        guard parts.count == 3 else { return nil }
-        let (start, current, end) = (parts[0], parts[1], parts[2])
+        // Every field must parse: a corrupt field rejects the item instead of shifting the rest.
+        let fields = String(decoding: data, as: UTF8.self).split(separator: "/", omittingEmptySubsequences: false)
+        guard fields.count == 3,
+              let start = UInt32(fields[0]), let current = UInt32(fields[1]), let end = UInt32(fields[2])
+        else { return nil }
         let elapsed = max(0, Int32(bitPattern: current &- start))
         let duration = max(0, Int32(bitPattern: end &- start))
         return PlaybackProgress(elapsed: Double(elapsed) / rtpRate, duration: Double(duration) / rtpRate)
@@ -100,7 +102,7 @@ public enum MetadataEventDecoder {
     private static func volume(_ data: Data?) -> SenderVolume? {
         guard let data,
               let first = String(decoding: data, as: UTF8.self).split(separator: ",").first,
-              let airplayDB = Double(first)
+              let airplayDB = Double(first), airplayDB.isFinite   // NaN would break Equatable
         else { return nil }
         return SenderVolume(airplayDB: airplayDB)
     }

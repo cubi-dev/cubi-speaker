@@ -154,3 +154,39 @@ private func state(_ events: [MetadataEvent]) -> NowPlaying {
     #expect(n.artwork == nil)
     #expect(n.isActive)
 }
+
+@Test func untitledBatchAfterTitledTrackIsTrackChange() {
+    let n = state([.artwork(artX), .progress(progP)] + batch("A") + batch(nil))
+    #expect(n.title == nil)
+    #expect(n.artwork == nil)
+    #expect(n.progress == nil)
+}
+
+@Test func sameTitleClearsMissingArtistAndAlbum() {
+    let n = state(batch("A", artist: "Old", album: "L") + batch("A"))
+    #expect(n.title == "A")
+    #expect(n.artist == nil)
+    #expect(n.album == nil)
+}
+
+@Test func progressWhilePausedWaitsForResume() {
+    var n = NowPlaying()
+    n.apply(.sessionBegan, at: t0)
+    n.apply(.paused, at: t0)
+    n.apply(.progress(PlaybackProgress(elapsed: 10, duration: 100)), at: t0)
+    #expect(n.elapsed(at: t0 + 20) == 10)
+    n.apply(.resumed, at: t0 + 20)
+    #expect(n.elapsed(at: t0 + 30) == 20)
+}
+
+@Test func secondResumeKeepsTheClock() {
+    // prsm then pffr while already playing must not restart the clock.
+    var n = NowPlaying()
+    n.apply(.progress(PlaybackProgress(elapsed: 10, duration: 100)), at: t0)
+    n.apply(.resumed, at: t0 + 5)
+    #expect(n.elapsed(at: t0 + 10) == 20)
+}
+
+@Test func resumeWithoutProgressLeavesElapsedNil() {
+    #expect(state([.sessionBegan, .paused, .resumed]).elapsed(at: t0 + 10) == nil)
+}

@@ -94,3 +94,23 @@ private func progress(_ text: String) -> PlaybackProgress? {
     // The same code under the other type is not an event.
     #expect(decode("ssnc", "minm", "Song") == nil)
 }
+
+@Test func negativeDurationIsZero() {
+    #expect(progress("45100/45100/1000")?.duration == 0)
+}
+
+@Test func volumeClampsBoundaries() {
+    let belowFloor = SenderVolume(airplayDB: -50)
+    #expect(!belowFloor.isMuted)
+    #expect(belowFloor.fraction == 0)
+    #expect(SenderVolume(airplayDB: -30).fraction == 0)
+    #expect(SenderVolume(airplayDB: 0).fraction == 1)
+    #expect(SenderVolume(airplayDB: 3).fraction == 1)
+}
+
+@Test func malformedNumbersAreNotEvents() {
+    #expect(decode("ssnc", "prgr", "1000/bad/45100/442000") == nil)
+    #expect(decode("ssnc", "prgr", "1000//45100") == nil)
+    #expect(decode("ssnc", "pvol", "nan,0.00,-96.30,0.00") == nil)
+    #expect(decode("ssnc", "pvol", "inf,0.00,-96.30,0.00") == nil)
+}

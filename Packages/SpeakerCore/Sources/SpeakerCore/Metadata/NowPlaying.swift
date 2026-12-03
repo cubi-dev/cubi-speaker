@@ -1,6 +1,10 @@
 import Foundation
 
 /// What is playing now, built from metadata events. See the spec's "Rules the reducer follows".
+///
+/// `==` also compares the private bookkeeping (the open batch, the since-`mden` flags, the
+/// elapsed clock), so two values can differ while every public field is the same. UI code
+/// should compare the public fields it shows, not whole `NowPlaying` values.
 public struct NowPlaying: Equatable, Sendable {
     public private(set) var isActive = false
     public private(set) var isPaused = false
