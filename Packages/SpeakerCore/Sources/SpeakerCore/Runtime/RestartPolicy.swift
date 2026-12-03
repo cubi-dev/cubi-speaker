@@ -1,6 +1,6 @@
 import Foundation
 
-public struct RestartPolicy: Sendable {
+public struct RestartPolicy: Equatable, Sendable {
     private var attempt = 0
 
     public init() {}
