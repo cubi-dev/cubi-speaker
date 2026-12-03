@@ -5,6 +5,9 @@ import AppKit
     let lockSpike = LockSpike()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // A child left by a crash or by Xcode's Stop. Task 14 moves this off the main thread.
+        ShairportProcess.cleanUpOrphan(paths: .live)
+
         // `.deliverImmediately`: an accessory app is never active, and the default behavior
         // would hold these notifications until it is.
         let center = DistributedNotificationCenter.default()
