@@ -121,13 +121,15 @@ enum ShairportProcessError: Error, CustomStringConvertible {
             try writePidFile(child.processIdentifier)
         } catch {
             // No pid file means a later launch cannot find this child, and `process` is never
-            // set, so nothing else would reap it. It has only just started, so kill it and wait:
-            // a child left exiting in the background could still hold port 7000 when the
-            // machine retries the start. A short poll, not `waitUntilExit()`, which would spin
-            // the main run loop inside `start()`; `isRunning` turns false within a millisecond.
+            // set, so `stop()` cannot reach it. It has only just started, so SIGKILL it: unlike
+            // SIGTERM it cannot be caught or ignored. The signal lands asynchronously, so wait
+            // until `Process` has reaped it (about 1 ms on a MacBook Pro; the child's ports are
+            // free after about 0.3 ms) and port 7000 is free when the machine retries. The 50 ms
+            // cap bounds the main-actor stall on this rare path; `start()` stays synchronous
+            // because the machine relies on hearing its result before any other event.
             kill(child.processIdentifier, SIGKILL)
-            let deadline = Date().addingTimeInterval(0.5)
-            while child.isRunning, Date() < deadline { usleep(1_000) }
+            let deadline = Date().addingTimeInterval(0.05)
+            while child.isRunning, Date() < deadline { usleep(200) }
             if let readEnd { close(readEnd) }
             stderrPipe.fileHandleForReading.readabilityHandler = nil
             try? FileManager.default.removeItem(at: paths.pidFile)

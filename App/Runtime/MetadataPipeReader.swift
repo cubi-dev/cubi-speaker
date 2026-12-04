@@ -11,8 +11,9 @@ final class MetadataPipeReader: @unchecked Sendable {
     private let queue = DispatchQueue(label: "dev.cubi.speaker.metadata-pipe", qos: .utility)
     private let lock = NSLock()
     private var source: DispatchSourceRead?
-    /// Set by `cancel()`, so a `start()` still between `open` and storing its source drops it.
-    private var cancelled = false
+    /// Bumped by `cancel()`. A `start()` that sees it move between `open` and storing its source
+    /// drops that source. A `start()` after a `cancel()` reads the new value and runs normally.
+    private var cancels = 0
     private var parser = MetadataStreamParser()
 
     init(path: String, onEvents: @escaping @MainActor ([MetadataEvent]) -> Void) {
@@ -26,9 +27,10 @@ final class MetadataPipeReader: @unchecked Sendable {
 
     func start() throws {
         lock.lock()
-        let skip = source != nil || cancelled
+        let alreadyStarted = source != nil
+        let cancelsAtStart = cancels
         lock.unlock()
-        guard !skip else { return }
+        guard !alreadyStarted else { return }
 
         let descriptor = open(path, O_RDWR | O_NONBLOCK | O_CLOEXEC)
         guard descriptor >= 0 else {
@@ -44,7 +46,7 @@ final class MetadataPipeReader: @unchecked Sendable {
         }
 
         lock.lock()
-        let raced = self.source != nil || cancelled
+        let raced = self.source != nil || cancels != cancelsAtStart
         if !raced { self.source = source }
         lock.unlock()
 
@@ -58,7 +60,7 @@ final class MetadataPipeReader: @unchecked Sendable {
         lock.lock()
         let source = self.source
         self.source = nil
-        cancelled = true
+        cancels += 1
         lock.unlock()
         source?.cancel()
     }
