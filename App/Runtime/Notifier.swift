@@ -31,6 +31,7 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
     }
 
     private func handle(_ status: UNAuthorizationStatus, device: String?, speakerName: String) {
+        logger.debug("device started, notification permission \(Self.describe(status), privacy: .public)")
         switch status {
         case .authorized, .provisional:
             post(device: device, speakerName: speakerName)
@@ -40,6 +41,16 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
             break
         @unknown default:
             break
+        }
+    }
+
+    private static func describe(_ status: UNAuthorizationStatus) -> String {
+        switch status {
+        case .notDetermined: "not asked yet"
+        case .denied: "denied"
+        case .authorized: "allowed"
+        case .provisional: "provisional"
+        @unknown default: "unknown"
         }
     }
 
