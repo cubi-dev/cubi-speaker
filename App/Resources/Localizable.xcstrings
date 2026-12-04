@@ -2,211 +2,14 @@
   "sourceLanguage" : "en",
   "strings" : {
     "%@ (not connected)" : {
-
-    },
-    "%@ of %@" : {
-
-    },
-    "0 dB" : {
-
-    },
-    "10 s" : {
-
-    },
-    "3 s" : {
-
-    },
-    "6 s" : {
-
-    },
-    "About" : {
-
-    },
-    "About %@" : {
-
-    },
-    "AirPlay mode" : {
-
-    },
-    "Audio level" : {
-
-    },
-    "Choose…" : {
-
-    },
-    "Classic (AirPlay 1)" : {
-
-    },
-    "Couldn’t change the login item." : {
-
-    },
-    "cubi speaker" : {
-
-    },
-    "cubi-speaker on GitHub" : {
-
-    },
-    "Cut" : {
-
-    },
-    "Display" : {
-
-    },
-    "Edit" : {
-
-    },
-    "Enter a name." : {
-
-    },
-    "Features" : {
-
-    },
-    "File" : {
-
-    },
-    "Follow Mac output" : {
-
-    },
-    "from %@" : {
-
-    },
-    "Generate" : {
-
-    },
-    "General" : {
-
-    },
-    "Hide %@" : {
-
-    },
-    "Hide after" : {
-
-    },
-    "Hide password" : {
-
-    },
-    "Island" : {
-
-    },
-    "Launch at login" : {
-
-    },
-    "Let other devices take over while playing" : {
-
-    },
-    "Loud" : {
-
-    },
-    "Needs approval" : {
-
-    },
-    "Never" : {
-
-    },
-    "None" : {
-
-    },
-    "Not available on this macOS version" : {
-
-    },
-    "Not found" : {
-
-    },
-    "Notch" : {
-
-    },
-    "Notify when a device starts playing" : {
-
-    },
-    "Open Login Items…" : {
-
-    },
-    "Output" : {
-
-    },
-    "Password" : {
-
-    },
-    "Paste" : {
-
-    },
-    "Quiet" : {
-
-    },
-    "Quit %@" : {
-
-    },
-    "Redo" : {
-
-    },
-    "Remove control characters from the name." : {
-
-    },
-    "Remove control characters from the password." : {
-
-    },
-    "Remove “%” from the name." : {
-
-    },
-    "Require password" : {
-
-    },
-    "Reset" : {
-
-    },
-    "Select All" : {
-
-    },
-    "Shairport Sync" : {
-
-    },
-    "Shairport Sync on GitHub" : {
-
-    },
-    "Shairport Sync path" : {
-
-    },
-    "Show in notch" : {
-
-    },
-    "Show on lock screen" : {
-
-    },
-    "Show password" : {
-
-    },
-    "Show song title in menu bar" : {
-
-    },
-    "Speaker" : {
-
-    },
-    "Speaker name" : {
-
-    },
-    "Starting volume" : {
-
-    },
-    "Style" : {
-
-    },
-    "This screen has no notch." : {
-
-    },
-    "Turn speaker on when the app starts" : {
-
-    },
-    "Undo" : {
-
-    },
-    "Use 50 bytes or fewer (this name is %lld bytes)." : {
-
-    },
-    "Version %@ (%@)" : {
-
-    },
-    "−%lld dB" : {
-
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (chưa kết nối)"
+          }
+        }
+      }
     },
     "%@ isn't connected. No output device is available." : {
       "localizations" : {
@@ -228,6 +31,16 @@
         }
       }
     },
+    "%@ of %@" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ trên %@"
+          }
+        }
+      }
+    },
     "%@ started playing." : {
       "localizations" : {
         "vi" : {
@@ -238,13 +51,102 @@
         }
       }
     },
+    "−%lld dB" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "−%lld dB"
+          }
+        }
+      }
+    },
+    "0 dB" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "0 dB"
+          }
+        }
+      }
+    },
+    "3 s" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3 giây"
+          }
+        }
+      }
+    },
+    "6 s" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 giây"
+          }
+        }
+      }
+    },
+    "10 s" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10 giây"
+          }
+        }
+      }
+    },
+    "About" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giới thiệu"
+          }
+        }
+      }
+    },
+    "About %@" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giới thiệu về %@"
+          }
+        }
+      }
+    },
+    "AirPlay mode" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chế độ AirPlay"
+          }
+        }
+      }
+    },
     "Another Shairport Sync is running" : {
-      "extractionState" : "stale",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Một Shairport Sync khác đang chạy"
+          }
+        }
+      }
+    },
+    "Audio level" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mức âm thanh"
           }
         }
       }
@@ -259,8 +161,37 @@
         }
       }
     },
+    "Choose…" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chọn…"
+          }
+        }
+      }
+    },
+    "Classic (AirPlay 1)" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cổ điển (AirPlay 1)"
+          }
+        }
+      }
+    },
+    "Close" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đóng"
+          }
+        }
+      }
+    },
     "Copied" : {
-      "extractionState" : "stale",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
@@ -269,9 +200,6 @@
           }
         }
       }
-    },
-    "Close" : {
-
     },
     "Copy" : {
       "localizations" : {
@@ -283,8 +211,27 @@
         }
       }
     },
+    "Couldn’t change the login item." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể thay đổi mục đăng nhập."
+          }
+        }
+      }
+    },
+    "cubi speaker" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cubi speaker"
+          }
+        }
+      }
+    },
     "cubi speaker, %@" : {
-      "extractionState" : "stale",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
@@ -295,12 +242,31 @@
       }
     },
     "cubi speaker, %@, %@" : {
-      "extractionState" : "stale",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "cubi speaker, %@, %@"
+          }
+        }
+      }
+    },
+    "cubi-speaker on GitHub" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cubi-speaker trên GitHub"
+          }
+        }
+      }
+    },
+    "Cut" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cắt"
           }
         }
       }
@@ -315,8 +281,167 @@
         }
       }
     },
+    "Display" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiển thị"
+          }
+        }
+      }
+    },
+    "Edit" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sửa"
+          }
+        }
+      }
+    },
+    "Enter a name." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hãy nhập tên."
+          }
+        }
+      }
+    },
+    "Features" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tính năng"
+          }
+        }
+      }
+    },
+    "File" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tệp"
+          }
+        }
+      }
+    },
+    "Follow Mac output" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Theo đầu ra của Mac"
+          }
+        }
+      }
+    },
+    "from %@" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "từ %@"
+          }
+        }
+      }
+    },
+    "General" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chung"
+          }
+        }
+      }
+    },
+    "Generate" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tạo ngẫu nhiên"
+          }
+        }
+      }
+    },
+    "Hide %@" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ẩn %@"
+          }
+        }
+      }
+    },
+    "Hide after" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ẩn sau"
+          }
+        }
+      }
+    },
+    "Hide password" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ẩn mật khẩu"
+          }
+        }
+      }
+    },
+    "Island" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Island"
+          }
+        }
+      }
+    },
+    "Launch at login" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở khi đăng nhập"
+          }
+        }
+      }
+    },
+    "Let other devices take over while playing" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cho thiết bị khác chen ngang khi đang phát"
+          }
+        }
+      }
+    },
+    "Loud" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To"
+          }
+        }
+      }
+    },
     "macOS AirPlay Receiver is on" : {
-      "extractionState" : "stale",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
@@ -336,13 +461,32 @@
         }
       }
     },
+    "Needs approval" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cần cho phép"
+          }
+        }
+      }
+    },
     "Needs attention" : {
-      "extractionState" : "stale",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cần chú ý"
+          }
+        }
+      }
+    },
+    "Never" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không bao giờ"
           }
         }
       }
@@ -357,8 +501,37 @@
         }
       }
     },
+    "None" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có"
+          }
+        }
+      }
+    },
+    "Not available on this macOS version" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không dùng được trên phiên bản macOS này"
+          }
+        }
+      }
+    },
+    "Not found" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không tìm thấy"
+          }
+        }
+      }
+    },
     "Not installed" : {
-      "extractionState" : "stale",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
@@ -369,7 +542,6 @@
       }
     },
     "Not showing on your iPhone?" : {
-      "extractionState" : "stale",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
@@ -379,8 +551,27 @@
         }
       }
     },
+    "Notch" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tai thỏ"
+          }
+        }
+      }
+    },
+    "Notify when a device starts playing" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thông báo khi có thiết bị bắt đầu phát"
+          }
+        }
+      }
+    },
     "Off" : {
-      "extractionState" : "stale",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
@@ -401,7 +592,6 @@
       }
     },
     "Open AirDrop & Handoff" : {
-      "extractionState" : "stale",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
@@ -411,8 +601,47 @@
         }
       }
     },
+    "Open Login Items…" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở Mục đăng nhập…"
+          }
+        }
+      }
+    },
+    "Output" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đầu ra"
+          }
+        }
+      }
+    },
+    "Password" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mật khẩu"
+          }
+        }
+      }
+    },
+    "Paste" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dán"
+          }
+        }
+      }
+    },
     "Paused" : {
-      "extractionState" : "stale",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
@@ -423,7 +652,6 @@
       }
     },
     "Playing" : {
-      "extractionState" : "stale",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
@@ -434,7 +662,6 @@
       }
     },
     "Playing from %@" : {
-      "extractionState" : "stale",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
@@ -454,8 +681,17 @@
         }
       }
     },
+    "Quiet" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhỏ"
+          }
+        }
+      }
+    },
     "Quit" : {
-      "extractionState" : "stale",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
@@ -465,8 +701,17 @@
         }
       }
     },
+    "Quit %@" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thoát %@"
+          }
+        }
+      }
+    },
     "Ready" : {
-      "extractionState" : "stale",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
@@ -477,12 +722,71 @@
       }
     },
     "Ready, waiting for AirPlay" : {
-      "extractionState" : "stale",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sẵn sàng, đang chờ AirPlay"
+          }
+        }
+      }
+    },
+    "Redo" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Làm lại"
+          }
+        }
+      }
+    },
+    "Remove “%” from the name." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hãy bỏ ký tự “%” khỏi tên."
+          }
+        }
+      }
+    },
+    "Remove control characters from the name." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hãy bỏ các ký tự điều khiển khỏi tên."
+          }
+        }
+      }
+    },
+    "Remove control characters from the password." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hãy bỏ các ký tự điều khiển khỏi mật khẩu."
+          }
+        }
+      }
+    },
+    "Require password" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yêu cầu mật khẩu"
+          }
+        }
+      }
+    },
+    "Reset" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đặt lại"
           }
         }
       }
@@ -498,12 +802,21 @@
       }
     },
     "Retry" : {
-      "extractionState" : "stale",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Thử lại"
+          }
+        }
+      }
+    },
+    "Select All" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chọn tất cả"
           }
         }
       }
@@ -518,13 +831,82 @@
         }
       }
     },
+    "Shairport Sync" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shairport Sync"
+          }
+        }
+      }
+    },
     "Shairport Sync keeps stopping." : {
-      "extractionState" : "stale",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Shairport Sync liên tục dừng."
+          }
+        }
+      }
+    },
+    "Shairport Sync on GitHub" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shairport Sync trên GitHub"
+          }
+        }
+      }
+    },
+    "Shairport Sync path" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đường dẫn Shairport Sync"
+          }
+        }
+      }
+    },
+    "Show in notch" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện ở tai thỏ"
+          }
+        }
+      }
+    },
+    "Show on lock screen" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện trên màn hình khoá"
+          }
+        }
+      }
+    },
+    "Show password" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện mật khẩu"
+          }
+        }
+      }
+    },
+    "Show song title in menu bar" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện tên bài trên thanh menu"
           }
         }
       }
@@ -539,6 +921,26 @@
         }
       }
     },
+    "Speaker" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loa"
+          }
+        }
+      }
+    },
+    "Speaker name" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tên loa"
+          }
+        }
+      }
+    },
     "Speaker on" : {
       "localizations" : {
         "vi" : {
@@ -549,8 +951,37 @@
         }
       }
     },
+    "Starting volume" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Âm lượng ban đầu"
+          }
+        }
+      }
+    },
+    "Style" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiểu"
+          }
+        }
+      }
+    },
+    "This screen has no notch." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Màn hình này không có tai thỏ."
+          }
+        }
+      }
+    },
     "Turn on “shairport-sync” in Local Network." : {
-      "extractionState" : "stale",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
@@ -560,13 +991,52 @@
         }
       }
     },
+    "Turn speaker on when the app starts" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bật loa khi mở app"
+          }
+        }
+      }
+    },
+    "Undo" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoàn tác"
+          }
+        }
+      }
+    },
     "Update recommended" : {
-      "extractionState" : "stale",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nên cập nhật"
+          }
+        }
+      }
+    },
+    "Use 50 bytes or fewer (this name is %lld bytes)." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dùng tối đa 50 byte (tên này dài %lld byte)."
+          }
+        }
+      }
+    },
+    "Version %@ (%@)" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phiên bản %@ (%@)"
           }
         }
       }

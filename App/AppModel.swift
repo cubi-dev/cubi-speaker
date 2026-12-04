@@ -265,7 +265,7 @@ import SwiftUI
         }
         detectedBinaryPath = probes.0
         shairportBuild = build
-        versionNote = build?.meetsMinimum == false ? "Update recommended" : nil
+        versionNote = build?.meetsMinimum == false ? String(localized: "Update recommended") : nil
 
         let problem = Preflight.firstProblem(PreflightInputs(binaryPath: probes.0,
                                                              receiver: probes.1,

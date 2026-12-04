@@ -65,7 +65,7 @@ struct StatusPopover: View {
                 VStack(alignment: .leading, spacing: 2) {
                     outputNote
                     if model.machine.wantsOn, let note = model.versionNote {
-                        Text(LocalizedStringKey(note))
+                        Text(note)
                     }
                     if model.machine.restartPending {
                         Text("Changes apply when playback stops.")
