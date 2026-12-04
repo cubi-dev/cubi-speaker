@@ -541,7 +541,7 @@ private extension AnyTransition {
     }
 }
 
-private struct ProgressRow: View {
+struct ProgressRow: View {
     let model: AppModel
     let progress: PlaybackProgress
     let accent: Color

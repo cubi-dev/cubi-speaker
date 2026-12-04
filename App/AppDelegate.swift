@@ -5,6 +5,8 @@ import AppKit
     private var terminationStarted = false
     private var settingsWindowController: SettingsWindowController?
     private var notchPanelController: NotchPanelController?
+    private var lockScreenMonitor: LockScreenMonitor?
+    private var lockScreenPanelController: LockScreenPanelController?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         model.start()
@@ -15,6 +17,20 @@ import AppKit
         model.addStateObserver { [weak notchController, weak model] in
             guard let model else { return }
             notchController?.update(from: model)
+        }
+
+        let monitor = LockScreenMonitor()
+        let lockController = LockScreenPanelController(model: model)
+        lockScreenMonitor = monitor
+        lockScreenPanelController = lockController
+        lockController.update(isLocked: monitor.isLocked, model: model)
+        monitor.onChange = { [weak monitor, weak lockController, weak model] in
+            guard let monitor, let model else { return }
+            lockController?.update(isLocked: monitor.isLocked, model: model)
+        }
+        model.addStateObserver { [weak monitor, weak lockController, weak model] in
+            guard let monitor, let model else { return }
+            lockController?.update(isLocked: monitor.isLocked, model: model)
         }
     }
 
