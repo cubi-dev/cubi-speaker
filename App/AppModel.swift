@@ -41,6 +41,8 @@ import SwiftUI
     @ObservationIgnored private var started = false
     @ObservationIgnored private var preflightGeneration = 0
     @ObservationIgnored private var receiverRecheck: Task<Void, Never>?
+    /// When the receiver rechecks give up. Set by every preflight the rechecks did not start.
+    @ObservationIgnored private var receiverRecheckDeadline = Date.distantPast
     @ObservationIgnored private var terminating = false
 
     private let logger = Logger(subsystem: "dev.cubi.speaker", category: "app")
@@ -237,6 +239,13 @@ import SwiftUI
     // MARK: - Preflight
 
     func runPreflight() async {
+        await runPreflight(fromRecheck: false)
+    }
+
+    private func runPreflight(fromRecheck: Bool) async {
+        if !fromRecheck {
+            receiverRecheckDeadline = Date().addingTimeInterval(Self.receiverRecheckWindow)
+        }
         // Runs can overlap (turn on, off, on). Only the newest may report, so an older clean
         // probe cannot start the child over a newer blocker or overwrite the newer binary path.
         preflightGeneration += 1
@@ -277,17 +286,26 @@ import SwiftUI
     /// While a built-in receiver card shows, check again every 3 s, so the speaker starts by
     /// itself once the owner turns the receiver off in System Settings (the card's button closes
     /// the popover) or restarts Control Center. Any other outcome, the speaker turned off, or a
-    /// newer preflight ends the checks.
+    /// newer preflight ends the checks. They also stop 10 minutes after the last preflight they
+    /// did not start: someone who keeps the receiver on for screen mirroring with the speaker
+    /// still on would otherwise get a probe, and a `shairport-sync -V` launch, every 3 s for days.
+    /// Opening the popover, Retry, or turning the speaker on starts a new 10 minutes.
     private func scheduleReceiverRecheck() {
         receiverRecheck?.cancel()
         receiverRecheck = nil
         guard Self.rechecksReceiver(machine.displayedProblem) else { return }
+        guard Date() < receiverRecheckDeadline else {
+            logger.notice("receiver rechecks stopped after 10 minutes; the next popover open resumes them")
+            return
+        }
         receiverRecheck = Task { [weak self] in
             do { try await Task.sleep(for: .seconds(3)) } catch { return }
             guard let self, Self.rechecksReceiver(self.machine.displayedProblem) else { return }
-            await self.runPreflight()
+            await self.runPreflight(fromRecheck: true)
         }
     }
+
+    private static let receiverRecheckWindow: TimeInterval = 10 * 60
 
     private static func rechecksReceiver(_ problem: SpeakerProblem?) -> Bool {
         problem == .builtInReceiverOn || problem == .builtInReceiverHoldsPort
