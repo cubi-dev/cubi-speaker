@@ -18,9 +18,10 @@ public struct RGB: Equatable, Sendable {
 /// Picks the one color the notch UI tints its bars with.
 public enum ArtworkPalette {
     private static let sampleSide = 16
+    private static let minimumAlpha = 0.05
 
     /// The average of the image's pixels whose HSB saturation is at least 0.2, weighted by
-    /// saturation. Returns nil for greys, black, white, and anything ImageIO can't decode, so
+    /// saturation. Pixels under 5% alpha are skipped. Returns nil for greys, black, white, and anything ImageIO can't decode, so
     /// the caller falls back to the system accent.
     public static func accent(fromImageData data: Data) -> RGB? {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil),
@@ -44,11 +45,13 @@ public enum ArtworkPalette {
         var sumB = 0.0
         var weight = 0.0
         for offset in stride(from: 0, to: sampleSide * sampleSide * 4, by: 4) {
+            // Nearly invisible pixels would count as much as opaque ones, and dividing their
+            // rounded channels by a tiny alpha can push a channel past 1.
             let alpha = Double(pixels[offset + 3]) / 255
-            guard alpha > 0 else { continue }
-            let r = Double(pixels[offset]) / 255 / alpha
-            let g = Double(pixels[offset + 1]) / 255 / alpha
-            let b = Double(pixels[offset + 2]) / 255 / alpha
+            guard alpha >= minimumAlpha else { continue }
+            let r = min(Double(pixels[offset]) / 255 / alpha, 1)
+            let g = min(Double(pixels[offset + 1]) / 255 / alpha, 1)
+            let b = min(Double(pixels[offset + 2]) / 255 / alpha, 1)
             let saturation = saturation(r: r, g: g, b: b)
             guard saturation >= 0.2 else { continue }
             sumR += r * saturation

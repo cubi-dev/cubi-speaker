@@ -69,3 +69,15 @@ private func jpeg(red: CGFloat, green: CGFloat, blue: CGFloat) -> Data {
     let paddedAccent = try #require(ArtworkPalette.accent(fromImageData: padded))
     #expect(paddedAccent == unpaddedAccent)
 }
+
+@Test func nearlyTransparentPixelsHaveNoAccent() {
+    // 16×16 PNG of red at alpha 0.01: premultiplied, the channels are 3 of 255 and dividing by
+    // alpha rounds them up to full red. Invisible pixels must not pick the accent: nil.
+    let colorSpace = CGColorSpace(name: CGColorSpace.sRGB)!
+    let context = CGContext(data: nil, width: 16, height: 16, bitsPerComponent: 8, bytesPerRow: 64,
+                            space: colorSpace, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+    context.setFillColor(CGColor(srgbRed: 1, green: 0, blue: 0, alpha: 0.01))
+    context.fill(CGRect(x: 0, y: 0, width: 16, height: 16))
+    let data = encoded(context.makeImage()!, as: .png)
+    #expect(ArtworkPalette.accent(fromImageData: data) == nil)
+}
