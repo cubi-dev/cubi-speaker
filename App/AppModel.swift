@@ -40,6 +40,7 @@ import SwiftUI
     @ObservationIgnored private var published: PublishedState?
     @ObservationIgnored private var started = false
     @ObservationIgnored private var preflightGeneration = 0
+    @ObservationIgnored private var receiverRecheck: Task<Void, Never>?
     @ObservationIgnored private var terminating = false
 
     private let logger = Logger(subsystem: "dev.cubi.speaker", category: "app")
@@ -248,7 +249,7 @@ import SwiftUI
             let binary = BinaryLocator.locate(override: settings.binaryPathOverride,
                                               isExecutable: SystemProbes.isExecutable)
             return (binary,
-                    SystemProbes.receiverOn(),
+                    SystemProbes.receiverState(),
                     SystemProbes.foreignShairportPIDs(excluding: ourPID))
         }.value
         guard generation == preflightGeneration else { return }
@@ -267,9 +268,24 @@ import SwiftUI
         versionNote = build?.meetsMinimum == false ? "Update recommended" : nil
 
         let problem = Preflight.firstProblem(PreflightInputs(binaryPath: probes.0,
-                                                             receiverOn: probes.1,
+                                                             receiver: probes.1,
                                                              foreignPIDs: probes.2))
         send(.preflightFinished(problem))
+        scheduleReceiverRecheck()
+    }
+
+    /// While the card says Control Center still holds port 7000, check again every 3 s, so the
+    /// speaker starts by itself once the owner restarts Control Center. Any other outcome, the
+    /// speaker turned off, or a newer preflight ends the checks.
+    private func scheduleReceiverRecheck() {
+        receiverRecheck?.cancel()
+        receiverRecheck = nil
+        guard machine.displayedProblem == .builtInReceiverHoldsPort else { return }
+        receiverRecheck = Task { [weak self] in
+            do { try await Task.sleep(for: .seconds(3)) } catch { return }
+            guard let self, self.machine.displayedProblem == .builtInReceiverHoldsPort else { return }
+            await self.runPreflight()
+        }
     }
 
     // MARK: - Child

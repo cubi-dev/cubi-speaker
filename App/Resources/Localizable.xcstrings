@@ -326,6 +326,16 @@
         }
       }
     },
+    "macOS AirPlay Receiver still holds its port" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AirPlay Receiver của macOS vẫn giữ cổng"
+          }
+        }
+      }
+    },
     "Needs attention" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -473,6 +483,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sẵn sàng, đang chờ AirPlay"
+          }
+        }
+      }
+    },
+    "Restart Control Center to free it. It reopens by itself; the speaker starts once the port is free." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khởi động lại Control Center để giải phóng cổng. Control Center tự mở lại, và loa sẽ tự chạy khi cổng trống."
           }
         }
       }

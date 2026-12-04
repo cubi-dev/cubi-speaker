@@ -19,18 +19,26 @@ enum SystemProbes {
 
     /// The current key wins over the older misspelled one. Both live in the current user's
     /// preferences for the current host, which is where Control Center writes them.
-    static func receiverOn() -> Bool {
+    static func receiverState() -> ReceiverState {
         let app = "com.apple.controlcenter" as CFString
         let current = CFPreferencesCopyValue("AirplayReceiverEnabled" as CFString, app,
                                              kCFPreferencesCurrentUser, kCFPreferencesCurrentHost)
         let legacy = CFPreferencesCopyValue("AirplayRecieverEnabled" as CFString, app,
                                             kCFPreferencesCurrentUser, kCFPreferencesCurrentHost)
-        return ReceiverStatus.isOn(currentKey: current as? Bool,
-                                   legacyKey: legacy as? Bool,
-                                   probe: { portIsOpen(7000) })
+        return ReceiverStatus.state(currentKey: current as? Bool,
+                                    legacyKey: legacy as? Bool,
+                                    controlCenterHoldsPort: { controlCenterListens(on: 7000) })
     }
 
     static func foreignShairportPIDs(excluding: Int32?) -> [Int32] {
+        let ownProbes = probePIDs.withLock { $0 }
+        return processes(named: "shairport-sync").filter { pid in
+            pid != excluding && !ownProbes.contains(pid)
+        }
+    }
+
+    /// Pids of the running processes whose name is exactly `name`.
+    private static func processes(named name: String) -> [pid_t] {
         let byteCount = proc_listpids(UInt32(PROC_ALL_PIDS), 0, nil, 0)
         guard byteCount > 0 else { return [] }
 
@@ -43,18 +51,17 @@ enum SystemProbes {
         guard actual > 0 else { return [] }
 
         var nameBuffer = [CChar](repeating: 0, count: 256)   // PROC_PIDPATHINFO_MAXSIZE is not public
-        var result: [Int32] = []
+        var result: [pid_t] = []
         let count = Int(actual) / MemoryLayout<pid_t>.size
-        let ownProbes = probePIDs.withLock { $0 }
-        for pid in pids.prefix(count) where pid > 0 && pid != excluding && !ownProbes.contains(pid) {
+        for pid in pids.prefix(count) where pid > 0 {
             let length = proc_name(pid, &nameBuffer, UInt32(nameBuffer.count))
             guard length > 0 else { continue }
-            let name = nameBuffer.withUnsafeBufferPointer { bytes in
+            let processName = nameBuffer.withUnsafeBufferPointer { bytes in
                 String(decoding: bytes.prefix(Int(length)).prefix { $0 != 0 }.map {
                     UInt8(bitPattern: $0)
                 }, as: UTF8.self)
             }
-            if name == "shairport-sync" {
+            if processName == name {
                 result.append(pid)
             }
         }
@@ -123,37 +130,40 @@ enum SystemProbes {
         return text.isEmpty ? nil : text
     }
 
-    /// A non-blocking connect with a short poll. A refused or timed-out connection means off.
-    private static func portIsOpen(_ port: UInt16) -> Bool {
-        let descriptor = socket(AF_INET, SOCK_STREAM, 0)
-        guard descriptor >= 0 else { return false }
-        defer { close(descriptor) }
+    /// Whether Control Center has a TCP socket listening on `port`. Reads the process's open
+    /// sockets with libproc, the same data `lsof` shows, so our own child or another
+    /// shairport-sync on the port never counts.
+    static func controlCenterListens(on port: UInt16) -> Bool {
+        processes(named: "ControlCenter").contains { listens(pid: $0, on: port) }
+    }
 
-        _ = fcntl(descriptor, F_SETFL, fcntl(descriptor, F_GETFL, 0) | O_NONBLOCK)
+    private static func listens(pid: pid_t, on port: UInt16) -> Bool {
+        let byteCount = proc_pidinfo(pid, PROC_PIDLISTFDS, 0, nil, 0)
+        guard byteCount > 0 else { return false }
 
-        var address = sockaddr_in()
-        address.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)
-        address.sin_family = sa_family_t(AF_INET)
-        address.sin_port = port.bigEndian
-        guard inet_pton(AF_INET, "127.0.0.1", &address.sin_addr) == 1 else { return false }
+        // Room for descriptors opened between the two calls.
+        var descriptors = [proc_fdinfo](repeating: proc_fdinfo(),
+                                        count: Int(byteCount) / MemoryLayout<proc_fdinfo>.stride + 16)
+        let actual = descriptors.withUnsafeMutableBytes { buffer in
+            proc_pidinfo(pid, PROC_PIDLISTFDS, 0, buffer.baseAddress, Int32(buffer.count))
+        }
+        guard actual > 0 else { return false }
 
-        let result = withUnsafePointer(to: &address) { pointer in
-            pointer.withMemoryRebound(to: sockaddr.self, capacity: 1) { sockaddrPointer in
-                connect(descriptor, sockaddrPointer, socklen_t(MemoryLayout<sockaddr_in>.size))
+        let count = Int(actual) / MemoryLayout<proc_fdinfo>.stride
+        for descriptor in descriptors.prefix(count)
+        where descriptor.proc_fdtype == UInt32(PROX_FDTYPE_SOCKET) {
+            var info = socket_fdinfo()
+            let size = Int32(MemoryLayout<socket_fdinfo>.size)
+            guard proc_pidfdinfo(pid, descriptor.proc_fd, PROC_PIDFDSOCKETINFO, &info, size) == size,
+                  info.psi.soi_kind == Int32(SOCKINFO_TCP)
+            else { continue }
+            let tcp = info.psi.soi_proto.pri_tcp
+            // The local port sits in the low 16 bits, in network byte order.
+            let localPort = UInt16(bigEndian: UInt16(truncatingIfNeeded: tcp.tcpsi_ini.insi_lport))
+            if tcp.tcpsi_state == Int32(TSI_S_LISTEN), localPort == port {
+                return true
             }
         }
-        if result == 0 { return true }
-        guard errno == EINPROGRESS else { return false }
-
-        var pollDescriptor = pollfd(fd: descriptor, events: Int16(POLLOUT), revents: 0)
-        let ready = poll(&pollDescriptor, 1, 300)
-        guard ready > 0 else { return false }
-
-        var error: Int32 = 0
-        var length = socklen_t(MemoryLayout<Int32>.size)
-        guard getsockopt(descriptor, SOL_SOCKET, SO_ERROR, &error, &length) == 0 else {
-            return false
-        }
-        return error == 0
+        return false
     }
 }

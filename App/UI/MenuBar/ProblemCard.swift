@@ -46,6 +46,8 @@ struct ProblemCard: View {
             String(localized: "Not installed")
         case .builtInReceiverOn:
             String(localized: "macOS AirPlay Receiver is on")
+        case .builtInReceiverHoldsPort:
+            String(localized: "macOS AirPlay Receiver still holds its port")
         case .otherInstance:
             String(localized: "Another Shairport Sync is running")
         case .gaveUp:
@@ -66,6 +68,16 @@ struct ProblemCard: View {
                 )
             }
             .controlSize(.small)
+        case .builtInReceiverHoldsPort:
+            // Turning the receiver off does not free TCP 7000 until Control Center restarts.
+            // The model checks again every 3 s and starts the speaker once the port is free.
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Restart Control Center to free it. It reopens by itself; the speaker starts once the port is free.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                copyRow(command: "killall ControlCenter")
+            }
         case .gaveUp:
             Button("Retry", action: retry)
                 .buttonStyle(.borderedProminent)
