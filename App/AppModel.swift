@@ -274,18 +274,23 @@ import SwiftUI
         scheduleReceiverRecheck()
     }
 
-    /// While the card says Control Center still holds port 7000, check again every 3 s, so the
-    /// speaker starts by itself once the owner restarts Control Center. Any other outcome, the
-    /// speaker turned off, or a newer preflight ends the checks.
+    /// While a built-in receiver card shows, check again every 3 s, so the speaker starts by
+    /// itself once the owner turns the receiver off in System Settings (the card's button closes
+    /// the popover) or restarts Control Center. Any other outcome, the speaker turned off, or a
+    /// newer preflight ends the checks.
     private func scheduleReceiverRecheck() {
         receiverRecheck?.cancel()
         receiverRecheck = nil
-        guard machine.displayedProblem == .builtInReceiverHoldsPort else { return }
+        guard Self.rechecksReceiver(machine.displayedProblem) else { return }
         receiverRecheck = Task { [weak self] in
             do { try await Task.sleep(for: .seconds(3)) } catch { return }
-            guard let self, self.machine.displayedProblem == .builtInReceiverHoldsPort else { return }
+            guard let self, Self.rechecksReceiver(self.machine.displayedProblem) else { return }
             await self.runPreflight()
         }
+    }
+
+    private static func rechecksReceiver(_ problem: SpeakerProblem?) -> Bool {
+        problem == .builtInReceiverOn || problem == .builtInReceiverHoldsPort
     }
 
     // MARK: - Child
