@@ -1,6 +1,204 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ (not connected)" : {
+
+    },
+    "0 dB" : {
+
+    },
+    "10 s" : {
+
+    },
+    "3 s" : {
+
+    },
+    "6 s" : {
+
+    },
+    "About" : {
+
+    },
+    "About %@" : {
+
+    },
+    "AirPlay mode" : {
+
+    },
+    "Choose…" : {
+
+    },
+    "Classic (AirPlay 1)" : {
+
+    },
+    "Couldn’t change the login item." : {
+
+    },
+    "cubi speaker" : {
+
+    },
+    "cubi-speaker on GitHub" : {
+
+    },
+    "Cut" : {
+
+    },
+    "Display" : {
+
+    },
+    "Edit" : {
+
+    },
+    "Enter a name." : {
+
+    },
+    "Features" : {
+
+    },
+    "File" : {
+
+    },
+    "Follow Mac output" : {
+
+    },
+    "Generate" : {
+
+    },
+    "General" : {
+
+    },
+    "Hide %@" : {
+
+    },
+    "Hide after" : {
+
+    },
+    "Hide password" : {
+
+    },
+    "Island" : {
+
+    },
+    "Launch at login" : {
+
+    },
+    "Let other devices take over while playing" : {
+
+    },
+    "Loud" : {
+
+    },
+    "Needs approval" : {
+
+    },
+    "Never" : {
+
+    },
+    "None" : {
+
+    },
+    "Not available on this macOS version" : {
+
+    },
+    "Not found" : {
+
+    },
+    "Notch" : {
+
+    },
+    "Notify when a device starts playing" : {
+
+    },
+    "Open Login Items…" : {
+
+    },
+    "Output" : {
+
+    },
+    "Password" : {
+
+    },
+    "Paste" : {
+
+    },
+    "Quiet" : {
+
+    },
+    "Quit %@" : {
+
+    },
+    "Redo" : {
+
+    },
+    "Remove control characters from the name." : {
+
+    },
+    "Remove control characters from the password." : {
+
+    },
+    "Remove “%” from the name." : {
+
+    },
+    "Require password" : {
+
+    },
+    "Reset" : {
+
+    },
+    "Select All" : {
+
+    },
+    "Shairport Sync" : {
+
+    },
+    "Shairport Sync on GitHub" : {
+
+    },
+    "Shairport Sync path" : {
+
+    },
+    "Show in notch" : {
+
+    },
+    "Show on lock screen" : {
+
+    },
+    "Show password" : {
+
+    },
+    "Show song title in menu bar" : {
+
+    },
+    "Speaker" : {
+
+    },
+    "Speaker name" : {
+
+    },
+    "Starting volume" : {
+
+    },
+    "Style" : {
+
+    },
+    "This screen has no notch." : {
+
+    },
+    "Turn speaker on when the app starts" : {
+
+    },
+    "Undo" : {
+
+    },
+    "Use 50 bytes or fewer (this name is %lld bytes)." : {
+
+    },
+    "Version %@ (%@)" : {
+
+    },
+    "−%lld dB" : {
+
+    },
     "%@ isn't connected. No output device is available." : {
       "localizations" : {
         "vi" : {
@@ -63,8 +261,10 @@
         }
       }
     },
+    "Close" : {
+
+    },
     "Copy" : {
-      "extractionState" : "stale",
       "localizations" : {
         "vi" : {
           "stringUnit" : {

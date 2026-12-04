@@ -6,7 +6,8 @@ struct CubiSpeakerApp: App {
 
     var body: some Scene {
         MenuBarExtra {
-            StatusPopover(model: appDelegate.model)
+            StatusPopover(model: appDelegate.model,
+                          openSettings: { appDelegate.showSettings() })
         } label: {
             MenuBarLabel(model: appDelegate.model)
         }

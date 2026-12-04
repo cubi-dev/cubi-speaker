@@ -9,6 +9,7 @@ import SwiftUI
 /// or `glassEffect` of its own. The artwork accent is the only color it introduces.
 struct StatusPopover: View {
     let model: AppModel
+    let openSettings: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var popoverWindow = PopoverWindowBox()
@@ -179,9 +180,8 @@ struct StatusPopover: View {
 
     private var footer: some View {
         HStack(spacing: 16) {
-            // Task 17 adds the Settings scene behind this link.
-            SettingsLink {
-                Text("Settings…")
+            Button("Settings…") {
+                openSettings()
             }
             .buttonStyle(.plain)
             .keyboardShortcut(",", modifiers: .command)
