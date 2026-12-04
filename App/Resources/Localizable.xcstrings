@@ -21,6 +21,16 @@
         }
       }
     },
+    "%@ started playing." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ đã bắt đầu phát."
+          }
+        }
+      }
+    },
     "Another Shairport Sync is running" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -286,6 +296,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Shairport Sync liên tục dừng."
+          }
+        }
+      }
+    },
+    "Someone started playing." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Có người bắt đầu phát."
           }
         }
       }

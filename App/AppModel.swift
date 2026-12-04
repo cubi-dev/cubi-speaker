@@ -27,6 +27,7 @@ import SwiftUI
     @ObservationIgnored private let ring: AudioRingBuffer
     @ObservationIgnored private let audio: AudioOutputController
     @ObservationIgnored private let process: ShairportProcess
+    @ObservationIgnored private let notifier = Notifier()
     @ObservationIgnored private let orphanCleanup: Task<Void, Never>
     @ObservationIgnored private var metadataReader: MetadataPipeReader?
     @ObservationIgnored private var restartTask: Task<Void, Never>?
@@ -203,8 +204,8 @@ import SwiftUI
             restartTask = nil
 
         case .notifyDeviceStarted(let device):
-            // Task 16 replaces this with the real notification.
-            logger.debug("device started: \(device ?? "unknown", privacy: .private)")
+            guard settings.notifyWhenDeviceStarts else { break }
+            notifier.deviceStarted(device, speakerName: settings.speakerName)
 
         case .scheduleNotifyGrace(let delay):
             notifyGraceTask?.cancel()
