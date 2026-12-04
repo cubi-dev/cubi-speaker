@@ -1,15 +1,15 @@
 import SpeakerCore
 import SwiftUI
 
-/// The menu bar icon: one template SF Symbol per state, plus the song title when the
-/// Display setting asks for it.
+/// The menu bar icon: the lion template image for off, ready, and playing, the system warning
+/// symbol when the speaker needs attention, plus the song title when the Display setting asks
+/// for it. `scripts/design/menubar-lion.swift` draws the lion images.
 struct MenuBarLabel: View {
     let model: AppModel
 
     var body: some View {
         HStack(spacing: 4) {
-            Image(systemName: symbol)
-                .symbolRenderingMode(.monochrome)
+            icon
             if let title {
                 Text(title)
             }
@@ -32,12 +32,15 @@ struct MenuBarLabel: View {
         return String(localized: "cubi speaker, \(state)")
     }
 
-    private var symbol: String {
+    /// Template images, so macOS tints them for the light and dark menu bar.
+    @ViewBuilder private var icon: some View {
         switch model.machine.icon {
-        case .off: "speaker.slash"
-        case .ready: "hifispeaker"
-        case .playing: "hifispeaker.fill"
-        case .needsAttention: "exclamationmark.triangle"
+        case .off: Image("MenuBarLionOff")
+        case .ready: Image("MenuBarLionReady")
+        case .playing: Image("MenuBarLionPlaying")
+        case .needsAttention:
+            Image(systemName: "exclamationmark.triangle")
+                .symbolRenderingMode(.monochrome)
         }
     }
 
