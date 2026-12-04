@@ -60,3 +60,11 @@ fastlane/report.xml
 fastlane/Preview.html
 fastlane/screenshots/**/*.png
 fastlane/test_output
+
+# cubi-speaker
+*.xcodeproj/
+build/
+.swiftpm/
+buildServer.json
+App/Info.plist
+spikes/captures/
