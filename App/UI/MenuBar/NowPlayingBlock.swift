@@ -142,7 +142,7 @@ private struct VolumeRow: View {
             HStack(alignment: .bottom, spacing: 2) {
                 ForEach(0..<barCount, id: \.self) { index in
                     Capsule()
-                        .fill(isOn(index) ? accent : Color.secondary.opacity(0.18))
+                        .fill(isOn(index) ? AnyShapeStyle(accent) : AnyShapeStyle(.tertiary))
                         .frame(width: 3, height: height(index))
                 }
             }

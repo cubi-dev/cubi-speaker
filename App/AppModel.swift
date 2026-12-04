@@ -501,8 +501,18 @@ import SwiftUI
         }
     }
 
+    /// One color per appearance, both computed here once per artwork; the system picks the variant
+    /// when it draws, so switching light and dark mode needs no new artwork.
     private static func color(_ rgb: RGB) -> Color {
-        Color(.sRGB, red: rgb.r, green: rgb.g, blue: rgb.b, opacity: 1)
+        let light = nsColor(ArtworkPalette.legible(rgb, on: .light))
+        let dark = nsColor(ArtworkPalette.legible(rgb, on: .dark))
+        return Color(nsColor: NSColor(name: nil) { appearance in
+            appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? dark : light
+        })
+    }
+
+    private static func nsColor(_ rgb: RGB) -> NSColor {
+        NSColor(srgbRed: rgb.r, green: rgb.g, blue: rgb.b, alpha: 1)
     }
 
     private static func describe(_ error: SettingsError) -> String {
