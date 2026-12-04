@@ -190,3 +190,12 @@ private func state(_ events: [MetadataEvent]) -> NowPlaying {
 @Test func resumeWithoutProgressLeavesElapsedNil() {
     #expect(state([.sessionBegan, .paused, .resumed]).elapsed(at: t0 + 10) == nil)
 }
+
+@Test func displayIgnoresPrivateBookkeeping() {
+    let closed = state(batch("Song", artist: "Artist", album: "Album"))
+    var open = closed
+    open.apply(.trackBatchBegan, at: t0)
+    open.apply(.title("Next"), at: t0)
+    #expect(open != closed)
+    #expect(open.display == closed.display)
+}

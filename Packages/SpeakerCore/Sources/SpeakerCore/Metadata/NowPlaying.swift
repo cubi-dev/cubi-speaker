@@ -4,7 +4,7 @@ import Foundation
 ///
 /// `==` also compares the private bookkeeping (the open batch, the since-`mden` flags, the
 /// elapsed clock), so two values can differ while every public field is the same. UI code
-/// should compare the public fields it shows, not whole `NowPlaying` values.
+/// should compare `display`, not whole `NowPlaying` values.
 public struct NowPlaying: Equatable, Sendable {
     public private(set) var isActive = false
     public private(set) var isPaused = false
@@ -17,6 +17,25 @@ public struct NowPlaying: Equatable, Sendable {
     public private(set) var artwork: Data?
     public private(set) var progress: PlaybackProgress?
     public private(set) var volume: SenderVolume?
+
+    /// The fields the UI shows, without the reducer's private bookkeeping.
+    public struct DisplayState: Equatable, Sendable {
+        public let isActive: Bool
+        public let isPaused: Bool
+        public let title: String?
+        public let artist: String?
+        public let album: String?
+        public let deviceName: String?
+        public let artwork: Data?
+        public let progress: PlaybackProgress?
+        public let volume: SenderVolume?
+    }
+
+    public var display: DisplayState {
+        DisplayState(isActive: isActive, isPaused: isPaused, title: title, artist: artist,
+                     album: album, deviceName: deviceName, artwork: artwork,
+                     progress: progress, volume: volume)
+    }
 
     /// Track text collects here between `mdst` and `mden`; nil outside a batch.
     private var batch: TrackBatch?
