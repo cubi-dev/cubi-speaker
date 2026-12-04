@@ -484,6 +484,7 @@ import SwiftUI
 
     private var publishedSnapshot: PublishedState {
         PublishedState(machine: machine,
+                       settings: settings,
                        display: nowPlaying.display,
                        outputResolution: outputResolution,
                        outputPickerItems: outputPickerItems)
@@ -527,6 +528,7 @@ import SwiftUI
 
     private struct PublishedState: Equatable {
         var machine: SpeakerMachine
+        var settings: SpeakerSettings
         var display: NowPlaying.DisplayState
         var outputResolution: OutputResolution
         var outputPickerItems: [OutputPickerItem]

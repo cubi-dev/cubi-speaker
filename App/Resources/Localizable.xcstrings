@@ -4,6 +4,9 @@
     "%@ (not connected)" : {
 
     },
+    "%@ of %@" : {
+
+    },
     "0 dB" : {
 
     },
@@ -23,6 +26,9 @@
 
     },
     "AirPlay mode" : {
+
+    },
+    "Audio level" : {
 
     },
     "Choose…" : {
@@ -59,6 +65,9 @@
 
     },
     "Follow Mac output" : {
+
+    },
+    "from %@" : {
 
     },
     "Generate" : {
