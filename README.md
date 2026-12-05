@@ -19,6 +19,8 @@ macOS has a built-in AirPlay Receiver, but it takes audio, video, and the screen
 
 cubi speaker puts Shairport Sync behind a switch in the menu bar. Anyone at home can turn the Mac into a speaker with one click. The iPhone keeps playing from the apps you already use, with background play and recommendations as you set them up.
 
+I built cubi speaker for my own home, so anyone there could play music on the MacBook without taking over its screen. If you have the same problem, I hope it helps you too.
+
 ## Features
 
 - One switch in the menu bar. The icon shows whether the speaker is off, ready, playing, or needs attention.
@@ -97,7 +99,7 @@ MIT. See [LICENSE](LICENSE).
 
 Loa AirPlay chỉ có tiếng cho Mac. Phát nhạc từ iPhone ra loa MacBook mà vẫn dùng Mac bình thường.
 
-**Vì sao có app này.** AirPlay Receiver có sẵn trong macOS nhận cả tiếng, hình và màn hình. Phát YouTube từ iPhone sang thì video chiếm luôn màn hình Mac, và đụng vào Mac để làm việc khác là mất nhạc. Shairport Sync chỉ nhận tiếng, nhưng phải chạy bằng Terminal. cubi speaker gói nó vào một công tắc trên thanh menu, để ai ở nhà cũng bật được loa Mac bằng một cú bấm.
+**Vì sao có app này.** AirPlay Receiver có sẵn trong macOS nhận cả tiếng, hình và màn hình. Phát YouTube từ iPhone sang thì video chiếm luôn màn hình Mac, và đụng vào Mac để làm việc khác là mất nhạc. Shairport Sync chỉ nhận tiếng, nhưng phải chạy bằng Terminal. cubi speaker gói nó vào một công tắc trên thanh menu, để ai ở nhà cũng bật được loa Mac bằng một cú bấm. Mình làm cubi speaker cho chính nhà mình, để ai ở nhà cũng phát nhạc ra MacBook được mà không bị chiếm màn hình. Nếu bạn cũng gặp chuyện giống vậy, mong app giúp được bạn.
 
 **Cài đặt.**
 

@@ -15,6 +15,11 @@ import SpeakerCore
     private let sourceFormat: AVAudioFormat
     private let sourceNode: AVAudioSourceNode
     private let engine: AVAudioEngine
+    /// The same engine, for the nonisolated deinit. The macOS 26 SDK does not mark
+    /// `AVAudioEngine` as Sendable, so reading `engine` there fails to compile; deinit runs
+    /// only after every other reference is gone, so the unchecked wrapper is safe.
+    private let engineForDeinit: EngineHandle
+    private struct EngineHandle: @unchecked Sendable { let engine: AVAudioEngine }
     // Set once in init on @MainActor and removed in deinit after all references are gone.
     nonisolated(unsafe) private var configObserver: NSObjectProtocol?
 
@@ -46,6 +51,7 @@ import SpeakerCore
         // Touch outputNode so its AUHAL unit exists before the first setOutput/start.
         _ = engine.outputNode
         self.engine = engine
+        self.engineForDeinit = EngineHandle(engine: engine)
         self.sourceNode = node
         let box = WeakBox(self)
         self.configObserver = Self.makeConfigurationChangeObserver(engine: engine, box: box)
@@ -55,7 +61,7 @@ import SpeakerCore
         if let observer = configObserver {
             NotificationCenter.default.removeObserver(observer)
         }
-        engine.stop()
+        engineForDeinit.engine.stop()
     }
 
     /// Picks the output device. Pass `nil` to follow the Mac's current default output (which is

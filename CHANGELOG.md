@@ -8,6 +8,10 @@ All notable changes to cubi speaker are listed here. The format follows [Keep a 
 
 - Contributing guide, code of conduct, security policy, issue and pull request templates, and CI.
 
+### Fixed
+
+- The audio package failed to compile with Xcode 26, whose macOS 26 SDK does not mark `AVAudioEngine` as Sendable.
+
 ## [0.1.0] - 2026-12-05
 
 First release.
