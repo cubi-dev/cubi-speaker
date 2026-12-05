@@ -1,0 +1,67 @@
+name: Bug report
+description: Something does not work as the README says it should.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Check the "First run" table in the README first: most problems at setup have a card in the popover with the fix.
+        For a security problem, do not use this form. See SECURITY.md.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+      placeholder: |
+        1. Turned the speaker on.
+        2. Picked "MacBook Speaker" on the iPhone.
+        3. The iPhone shows it as connected, but the Mac plays nothing.
+    validations:
+      required: true
+  - type: input
+    id: app-version
+    attributes:
+      label: cubi speaker version
+      description: Settings › About, or the release you downloaded.
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: macos-version
+    attributes:
+      label: macOS version
+      placeholder: "macOS 15.2"
+    validations:
+      required: true
+  - type: input
+    id: shairport-version
+    attributes:
+      label: Shairport Sync version
+      description: Settings › About shows it. For the full build string, run `shairport-sync -V` in Terminal.
+      placeholder: "5.5.2-OpenSSL-Avahi-..."
+    validations:
+      required: true
+  - type: input
+    id: mac-model
+    attributes:
+      label: Mac model
+      description: Matters for notch and output bugs.
+      placeholder: "MacBook Air M2, 13-inch"
+  - type: input
+    id: sender
+    attributes:
+      label: Sending device and app
+      placeholder: "iPhone 15, iOS 18.2, YouTube Music"
+  - type: textarea
+    id: logs
+    attributes:
+      label: App log
+      description: |
+        Run this in Terminal right after the problem happens and paste the output:
+        `log show --predicate 'subsystem == "dev.cubi.speaker"' --last 30m`
+      render: text
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots or recording
+      description: Drag images or a short screen recording here if the bug is visual.

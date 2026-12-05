@@ -1,5 +1,10 @@
 # cubi speaker
 
+[![CI](https://github.com/cubi-dev/cubi-speaker/actions/workflows/ci.yml/badge.svg)](https://github.com/cubi-dev/cubi-speaker/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/cubi-dev/cubi-speaker)](https://github.com/cubi-dev/cubi-speaker/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![macOS 14+](https://img.shields.io/badge/macOS-14%2B-black)
+
 <img src="App/Resources/AppIcon.icon/Assets/lion.png" width="128" alt="cubi speaker icon: a cream lion cub with an orange mane on navy">
 
 An audio-only AirPlay speaker for your Mac. Play music from your iPhone to the MacBook speakers and keep using the Mac.
@@ -72,6 +77,10 @@ Tests for the core logic: `swift test --package-path Packages/SpeakerCore`.
 
 To make the release files: `scripts/release.sh`. It writes `build/CubiSpeaker-<version>.dmg` and `build/CubiSpeaker-<version>.zip`.
 
+## Contributing
+
+Bug reports, fixes, and translations are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) for the setup, the project layout, and what fits the project. Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md). Report security problems privately as [SECURITY.md](SECURITY.md) describes. Changes between releases are in [CHANGELOG.md](CHANGELOG.md).
+
 ## Credits
 
 - [Shairport Sync](https://github.com/mikebrady/shairport-sync) by Mike Brady does all of the AirPlay work. cubi speaker only starts it, configures it, and plays its audio.
@@ -99,3 +108,5 @@ Loa AirPlay chỉ có tiếng cho Mac. Phát nhạc từ iPhone ra loa MacBook m
 5. Bấm icon loa trên thanh menu và bật loa. Trên iPhone, mở Trung tâm điều khiển › AirPlay và chọn loa "<tên Mac> Speaker".
 
 Nếu có trục trặc, popover sẽ hiện thẻ hướng dẫn cách sửa. Bảng "First run" ở trên liệt kê đủ các trường hợp.
+
+**Đóng góp.** Báo lỗi và gửi pull request bằng tiếng Anh hoặc tiếng Việt đều được. Hướng dẫn chi tiết nằm trong [CONTRIBUTING.md](CONTRIBUTING.md).

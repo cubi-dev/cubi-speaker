@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/cubi-dev/cubi-speaker/security/advisories/new
+    about: Report security problems privately, not in a public issue.
+  - name: Shairport Sync bugs
+    url: https://github.com/mikebrady/shairport-sync/issues
+    about: Problems with AirPlay itself that also happen when you run Shairport Sync from Terminal.
